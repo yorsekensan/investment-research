@@ -9,14 +9,13 @@ import numpy as np
 st.set_page_config(page_title="YS Investment Research | Command Center", page_icon="⚡", layout="wide")
 
 st.title("⚡ YS Investment Research Terminal")
-st.write("Institutional-grade quantitative macro tracking across global equities, digital assets, precious metals, and emerging markets.")
+st.write("Quantitative tracking focused on BTC, Gold, USD/IDR, and core Indonesian equities (BBCA, ADRO, PACK, FORU).")
 st.divider()
 
 # --- 1. BULK DATA FETCHING ---
 @st.cache_data(ttl=3600)
 def fetch_command_center_data():
-    tickers = ["BTC-USD", "GC=F", "BBCA.JK", "ADRO.JK", "PACK.JK", "FORU.JK", "DOOH.JK", "DX-Y.NYB", "^GSPC", "^TNX", "^JKSE", "IDR=X"]
-    # Download semua data (termasuk Close dan Volume)
+    tickers = ["BTC-USD", "GC=F", "BBCA.JK", "ADRO.JK", "PACK.JK", "FORU.JK", "DX-Y.NYB", "^GSPC", "^TNX", "^JKSE", "IDR=X"]
     df_raw = yf.download(tickers, period="max", progress=False)
     return df_raw
 
@@ -27,7 +26,6 @@ except Exception as e:
     st.stop()
 
 def calculate_asset_score(asset_ticker, data, asset_type):
-    # Ekstrak Close dan Volume dari struktur MultiIndex
     if isinstance(data.columns, pd.MultiIndex) and 'Close' in data.columns.levels[0]:
         s_close = data['Close'].get(asset_ticker, pd.Series()).apply(pd.to_numeric, errors='coerce').dropna()
         s_vol = data['Volume'].get(asset_ticker, pd.Series()).apply(pd.to_numeric, errors='coerce').dropna() if 'Volume' in data.columns.levels[0] else pd.Series(dtype=float)
@@ -52,71 +50,50 @@ def calculate_asset_score(asset_ticker, data, asset_type):
     
     cur = df.iloc[-1]
     
-    # Ekstrak data Makro (Hanya butuh Close)
     s_dxy = data['Close'].get('DX-Y.NYB', pd.Series()).apply(pd.to_numeric, errors='coerce').dropna()
     s_tnx = data['Close'].get('^TNX', pd.Series()).apply(pd.to_numeric, errors='coerce').dropna()
     s_ihsg = data['Close'].get('^JKSE', pd.Series()).apply(pd.to_numeric, errors='coerce').dropna()
     s_spx = data['Close'].get('^GSPC', pd.Series()).apply(pd.to_numeric, errors='coerce').dropna()
     s_idr = data['Close'].get('IDR=X', pd.Series()).apply(pd.to_numeric, errors='coerce').dropna()
     
-    price_str = f"Rp {cur['Close']:,.0f}" if asset_type not in ["btc", "gold"] else f"${cur['Close']:,.2f}"
+    price_str = f"Rp {cur['Close']:,.0f}" if asset_type not in ["btc", "gold", "usdidr"] else (f"${cur['Close']:,.2f}" if asset_type != "usdidr" else f"{cur['Close']:,.0f}")
 
-    # ==========================================
-    # LOGIKA SKORING STANDAR (BBCA, ADRO, PACK, BTC, GOLD)
-    # ==========================================
-    if asset_type not in ["foru", "dooh"]:
-        score = 0
-        is_bull_regime = pd.notna(cur.get('SMA_200')) and cur['Close'] > cur['SMA_200']
+    score = 0
+    is_bull_regime = pd.notna(cur.get('SMA_200')) and cur['Close'] > cur['SMA_200']
 
-        if is_bull_regime: score += 30
-        if pd.notna(cur.get('SMA_50')) and cur['Close'] > cur['SMA_50']: score += 10
-        if pd.notna(cur.get('RSI')) and cur['RSI'] < 40 and is_bull_regime: score += 5
-        if pd.notna(cur.get('MACD')) and pd.notna(cur.get('Signal')) and cur['MACD'] > cur['Signal']: score += 10
-        
-        if asset_type == "btc":
-            if not s_dxy.empty and len(s_dxy) >= 50 and s_dxy.iloc[-1] < s_dxy.rolling(50).mean().iloc[-1]: score += 25
-            if not s_spx.empty and len(df) >= 20 and len(s_spx) >= 20 and ((df['Close'].iloc[-1] - df['Close'].iloc[-20]) / df['Close'].iloc[-20]) > ((s_spx.iloc[-1] - s_spx.iloc[-20]) / s_spx.iloc[-20]): score += 20
-        elif asset_type == "gold":
-            if not s_dxy.empty and len(s_dxy) >= 50 and s_dxy.iloc[-1] < s_dxy.rolling(50).mean().iloc[-1]: score += 25
-            if not s_tnx.empty and len(s_tnx) >= 50 and s_tnx.iloc[-1] < s_tnx.rolling(50).mean().iloc[-1]: score += 20
-        elif asset_type == "bbca":
-            if not s_tnx.empty and len(s_tnx) >= 50 and s_tnx.iloc[-1] < s_tnx.rolling(50).mean().iloc[-1]: score += 25
-            if not s_ihsg.empty and len(df) >= 20 and len(s_ihsg) >= 20 and ((df['Close'].iloc[-1] - df['Close'].iloc[-20]) / df['Close'].iloc[-20]) > ((s_ihsg.iloc[-1] - s_ihsg.iloc[-20]) / s_ihsg.iloc[-20]): score += 20
-        elif asset_type == "adro":
-            if not s_idr.empty and len(s_idr) >= 50 and s_idr.iloc[-1] > s_idr.rolling(50).mean().iloc[-1]: score += 25
-            if not s_ihsg.empty and len(df) >= 20 and len(s_ihsg) >= 20 and ((df['Close'].iloc[-1] - df['Close'].iloc[-20]) / df['Close'].iloc[-20]) > ((s_ihsg.iloc[-1] - s_ihsg.iloc[-20]) / s_ihsg.iloc[-20]): score += 20
-        elif asset_type == "pack":
-            if not s_idr.empty and len(s_idr) >= 50 and s_idr.iloc[-1] > s_idr.rolling(50).mean().iloc[-1]: score += 25
-            if not s_ihsg.empty and len(df) >= 20 and len(s_ihsg) >= 20 and ((df['Close'].iloc[-1] - df['Close'].iloc[-20]) / df['Close'].iloc[-20]) > ((s_ihsg.iloc[-1] - s_ihsg.iloc[-20]) / s_ihsg.iloc[-20]): score += 20
+    if is_bull_regime: score += 30
+    if pd.notna(cur.get('SMA_50')) and cur['Close'] > cur['SMA_50']: score += 10
+    if pd.notna(cur.get('RSI')) and cur['RSI'] < 40 and is_bull_regime: score += 5
+    if pd.notna(cur.get('MACD')) and pd.notna(cur.get('Signal')) and cur['MACD'] > cur['Signal']: score += 10
 
-    # ==========================================
-    # LOGIKA SKORING TRANSISIONAL (FORU & DOOH)
-    # ==========================================
-    else:
-        score = 0
-        
-        # Kalkulasi OBV
+    if asset_type == "btc":
+        if not s_dxy.empty and len(s_dxy) >= 50 and s_dxy.iloc[-1] < s_dxy.rolling(50).mean().iloc[-1]: score += 25
+        if not s_spx.empty and len(df) >= 20 and len(s_spx) >= 20 and ((df['Close'].iloc[-1] - df['Close'].iloc[-20]) / df['Close'].iloc[-20]) > ((s_spx.iloc[-1] - s_spx.iloc[-20]) / s_spx.iloc[-20]): score += 20
+    elif asset_type == "gold":
+        if not s_dxy.empty and len(s_dxy) >= 50 and s_dxy.iloc[-1] < s_dxy.rolling(50).mean().iloc[-1]: score += 25
+        if not s_tnx.empty and len(s_tnx) >= 50 and s_tnx.iloc[-1] < s_tnx.rolling(50).mean().iloc[-1]: score += 20
+    elif asset_type == "bbca":
+        if not s_tnx.empty and len(s_tnx) >= 50 and s_tnx.iloc[-1] < s_tnx.rolling(50).mean().iloc[-1]: score += 25
+        if not s_ihsg.empty and len(df) >= 20 and len(s_ihsg) >= 20 and ((df['Close'].iloc[-1] - df['Close'].iloc[-20]) / df['Close'].iloc[-20]) > ((s_ihsg.iloc[-1] - s_ihsg.iloc[-20]) / s_ihsg.iloc[-20]): score += 20
+    elif asset_type == "adro":
+        if not s_idr.empty and len(s_idr) >= 50 and s_idr.iloc[-1] > s_idr.rolling(50).mean().iloc[-1]: score += 25
+        if not s_ihsg.empty and len(df) >= 20 and len(s_ihsg) >= 20 and ((df['Close'].iloc[-1] - df['Close'].iloc[-20]) / df['Close'].iloc[-20]) > ((s_ihsg.iloc[-1] - s_ihsg.iloc[-20]) / s_ihsg.iloc[-20]): score += 20
+    elif asset_type == "pack":
+        if not s_idr.empty and len(s_idr) >= 50 and s_idr.iloc[-1] > s_idr.rolling(50).mean().iloc[-1]: score += 25
+        if not s_ihsg.empty and len(df) >= 20 and len(s_ihsg) >= 20 and ((df['Close'].iloc[-1] - df['Close'].iloc[-20]) / df['Close'].iloc[-20]) > ((s_ihsg.iloc[-1] - s_ihsg.iloc[-20]) / s_ihsg.iloc[-20]): score += 20
+    elif asset_type == "foru":
         obv = np.where(df['Close'] > df['Close'].shift(1), df['Volume'], np.where(df['Close'] < df['Close'].shift(1), -df['Volume'], 0))
         df['OBV'] = pd.Series(obv, index=df.index).cumsum()
-        
-        # 1. Sector Rotation vs IHSG (20%)
         if not s_ihsg.empty and len(df) >= 20 and len(s_ihsg) >= 20 and ((df['Close'].iloc[-1] - df['Close'].iloc[-20]) / df['Close'].iloc[-20]) > ((s_ihsg.iloc[-1] - s_ihsg.iloc[-20]) / s_ihsg.iloc[-20]): score += 20
-        # 2. Medium-Term Trend (15%)
         if cur['Close'] > cur['SMA_50']: score += 15
-        # 3. Trend Velocity (15%)
         if cur['MACD'] > cur['Signal']: score += 15
-        # 4. RSI Dip Buy (5%)
         if cur['RSI'] < 40 and cur['Close'] > cur['SMA_50']: score += 5
-        # 5. Smart Money OBV (20%)
         if not df['OBV'].empty and len(df) >= 20 and df['OBV'].iloc[-1] > df['OBV'].rolling(20).mean().iloc[-1]: score += 20
-        
-        # 6. Macro Overlay Spesifik (25%)
-        if asset_type == "foru":
-            if not s_idr.empty and len(s_idr) >= 50 and s_idr.iloc[-1] > s_idr.rolling(50).mean().iloc[-1]: score += 25 # Direct IDR
-        elif asset_type == "dooh":
-            if not s_tnx.empty and len(s_tnx) >= 50 and s_tnx.iloc[-1] < s_tnx.rolling(50).mean().iloc[-1]: score += 25 # Inverse TNX
+        if not s_idr.empty and len(s_idr) >= 50 and s_idr.iloc[-1] > s_idr.rolling(50).mean().iloc[-1]: score += 25
+    elif asset_type == "usdidr":
+        if not s_dxy.empty and len(s_dxy) >= 50 and s_dxy.iloc[-1] > s_dxy.rolling(50).mean().iloc[-1]: score += 30
+        if len(df) >= 20 and ((df['Close'].iloc[-1] - df['Close'].iloc[-20]) / df['Close'].iloc[-20]) > 0: score += 20
 
-    # Evaluasi Threshold 70/30
     if score >= 70: regime = "🟢 Macro Bull Engine"
     elif score <= 30: regime = "🔴 Severe Bear Market"
     else: regime = "⚪ Neutral / Chop"
@@ -129,9 +106,9 @@ assets_meta = [
     {"name": "ADRO (Cyclical Energy)", "ticker": "ADRO.JK", "type": "adro", "sector": "Energy / Commodities"},
     {"name": "PACK (Commodity / Rights)", "ticker": "PACK.JK", "type": "pack", "sector": "Basic Materials"},
     {"name": "FORU (Mining / HMETD)", "ticker": "FORU.JK", "type": "foru", "sector": "Basic Materials (Transitional)"},
-    {"name": "DOOH (Tech/AI Pivot)", "ticker": "DOOH.JK", "type": "dooh", "sector": "Technology (Transitional)"},
     {"name": "Bitcoin (BTC)", "ticker": "BTC-USD", "type": "btc", "sector": "High-Beta Crypto"},
-    {"name": "Gold (Safe Haven)", "ticker": "GC=F", "type": "gold", "sector": "Precious Metals"}
+    {"name": "Gold (Safe Haven)", "ticker": "GC=F", "type": "gold", "sector": "Precious Metals"},
+    {"name": "USD/IDR (Hedging Benchmark)", "ticker": "IDR=X", "type": "usdidr", "sector": "Currency / FX"}
 ]
 
 summary_rows = []
@@ -176,8 +153,8 @@ with col6:
     st.markdown("### 📰 FORU")
     st.write("Mining pivot & HMETD dynamics.")
 with col7:
-    st.markdown("### 🏙️ DOOH")
-    st.write("AI/Tech pivot accumulation.")
+    st.markdown("### 💱 USD/IDR")
+    st.write("Hedging benchmark vs holding IDR.")
 with col8:
     st.empty()
 
