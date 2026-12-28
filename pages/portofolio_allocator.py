@@ -16,7 +16,6 @@ ASSETS = [
     "ADRO (Cyclical Equity)",
     "PACK (Special Situation)",
     "FORU (Special Situation)",
-    "DOOH (Special Situation)",
     "BTC (Crypto)",
     "Gold",
     "IDR Cash",
