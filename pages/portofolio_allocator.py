@@ -22,10 +22,10 @@ ASSETS = [
     "IDR Cash",
 ]
 PROFILES = {
-    "Conservative": [30, 8, 2, 0, 0, 5, 25, 30],
-    "Balanced": [25, 12, 5, 3, 0, 15, 15, 25],
-    "Aggressive": [15, 15, 10, 5, 5, 25, 5, 20],
-    "Macro-Volatility (High Beta)": [5, 10, 15, 10, 10, 30, 5, 15],
+    "Conservative": [35, 10, 5, 2, 3, 5, 30, 10],
+    "Balanced": [25, 15, 8, 5, 7, 15, 15, 10],
+    "Aggressive": [15, 15, 12, 10, 10, 25, 5, 8],
+    "Macro-Volatility (High Beta)": [5, 10, 15, 15, 15, 30, 5, 5],
 }
 
 col1, col2 = st.columns(2)
