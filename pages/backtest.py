@@ -13,7 +13,6 @@ ASSET_CONFIG = {
     "ADRO.JK": {"label": "ADRO", "macro": ["IDR=X"], "mode": "direct", "benchmark": "^JKSE", "kind": "standard"},
     "PACK.JK": {"label": "PACK", "macro": ["IDR=X"], "mode": "direct", "benchmark": "^JKSE", "kind": "standard"},
     "FORU.JK": {"label": "FORU", "macro": ["IDR=X"], "mode": "direct", "benchmark": "^JKSE", "kind": "transitional"},
-    "DOOH.JK": {"label": "DOOH", "macro": ["^TNX"], "mode": "inverse", "benchmark": "^JKSE", "kind": "transitional"},
     "BTC-USD": {"label": "Bitcoin", "macro": ["DX-Y.NYB"], "mode": "inverse", "benchmark": "^GSPC", "kind": "standard"},
     "GC=F": {"label": "Gold", "macro": ["DX-Y.NYB", "^TNX"], "mode": "inverse", "benchmark": None, "kind": "gold"},
 }
