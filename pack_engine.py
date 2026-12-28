@@ -5,87 +5,81 @@ from common import send_telegram_msg, notify_failure, get_yf_session, compute_rs
 
 
 def run_pack_engine():
-    print("🔍 Fetching market data for PACK.JK and USD/IDR...")
+    print("Fetching market data for PACK.JK and USD/IDR...")
     session = get_yf_session()
     try:
         df = flatten_yf_columns(yf.download("PACK.JK", period="2y", progress=False, session=session))
         fx_df = flatten_yf_columns(yf.download("IDR=X", period="1y", progress=False, session=session))
-    except Exception as e:
-        print(f"❌ Error fetching data: {e}")
-        notify_failure("PACK", e)
+    except Exception as exc:
+        notify_failure("PACK", exc)
         return
 
-    clean_df = df.dropna()
-    clean_fx = fx_df.dropna()
-
-    if clean_df.empty or clean_fx.empty:
-        print("⚠️ Incomplete dataset. Exiting run.")
+    if df.empty or fx_df.empty:
         notify_failure("PACK", Exception("Empty dataset from yfinance (PACK.JK or IDR=X)"))
         return
 
-    # --- INDICATOR CALCULATIONS ---
-    clean_df["MA50"] = clean_df["Close"].rolling(50).mean()
-    clean_df["MA200"] = clean_df["Close"].rolling(200).mean()
-    clean_df["pct_vs_200ma"] = (clean_df["Close"] / clean_df["MA200"] - 1) * 100
-    clean_df["RSI14"] = compute_rsi(clean_df["Close"])
-    clean_df["BB_pctB"] = compute_bollinger_pctb(clean_df["Close"])
+    df = df.dropna(subset=["Close"]).copy()
+    fx_df = fx_df.dropna(subset=["Close"]).copy()
+    if len(df) < 200 or len(fx_df) < 50:
+        notify_failure("PACK", Exception("Insufficient history for 200-day trend / 50-day FX average"))
+        return
 
-    clean_fx["MA50"] = clean_fx["Close"].rolling(50).mean()
+    df["MA50"] = df["Close"].rolling(50).mean()
+    df["MA200"] = df["Close"].rolling(200).mean()
+    df["pct_vs_200ma"] = (df["Close"] / df["MA200"] - 1) * 100
+    df["RSI14"] = compute_rsi(df["Close"])
+    df["BB_pctB"] = compute_bollinger_pctb(df["Close"])
+    fx_df["MA50"] = fx_df["Close"].rolling(50).mean()
 
-    latest = clean_df.dropna().iloc[-1]
-    latest_fx = clean_fx.dropna().iloc[-1]
+    latest = df.dropna().iloc[-1]
+    latest_fx = fx_df.dropna().iloc[-1]
+    buy_count = sell_count = 0
 
-    # --- SCORING REGIME LOGIC ---
-    buy_count, sell_count = 0, 0
+    # Keep this aligned with the PACK matrix: weaker IDR is a positive FX
+    # tailwind in the current model (USD/IDR above its 50-day average).
+    signals = [
+        latest["MA50"] > latest["MA200"],
+        latest["pct_vs_200ma"] <= -15,
+        latest["RSI14"] <= 35,
+        latest["BB_pctB"] <= 0,
+        latest_fx["Close"] > latest_fx["MA50"],
+    ]
+    for index, is_buy in enumerate(signals):
+        if index == 1 and latest["pct_vs_200ma"] > -15:
+            if latest["pct_vs_200ma"] >= 15:
+                sell_count += 1
+        elif index == 2 and latest["RSI14"] > 35:
+            if latest["RSI14"] >= 70:
+                sell_count += 1
+        elif index == 3 and latest["BB_pctB"] > 0:
+            if latest["BB_pctB"] >= 1:
+                sell_count += 1
+        elif index in (0, 4) and not is_buy:
+            sell_count += 1
+        elif is_buy:
+            buy_count += 1
 
-    # 1. Trend
-    if latest["MA50"] > latest["MA200"]:
-        buy_count += 1
-    else:
-        sell_count += 1
-
-    # 2. 200 DMA Stretch
-    if latest["pct_vs_200ma"] <= -15:
-        buy_count += 1
-    elif latest["pct_vs_200ma"] >= 15:
-        sell_count += 1
-
-    # 3. RSI
-    if latest["RSI14"] <= 35:
-        buy_count += 1
-    elif latest["RSI14"] >= 70:
-        sell_count += 1
-
-    # 4. Bollinger %B
-    if latest["BB_pctB"] <= 0:
-        buy_count += 1
-    elif latest["BB_pctB"] >= 1:
-        sell_count += 1
-
-    # 5. FX Overlay (Inverted for PACK: Strong IDR lowers manufacturing costs)
-    if latest_fx["Close"] > latest_fx["MA50"]:
-        buy_count += 1
-    else:
-        sell_count += 1
-
-    # --- DECISION BLOCK ---
-    # Ensure it uses the strict 70/30 logic
-    if score >= 70:
+    if buy_count >= 3:
         verdict = "🟢 PACK BUY ZONE"
-    elif score <= 30:
+        detail = f"{buy_count}/5 buy signals aligned."
+    elif sell_count >= 3:
         verdict = "🔴 PACK SELL ZONE"
+        detail = f"{sell_count}/5 sell signals aligned."
     else:
-        verdict = "⚪ NEUTRAL"
+        verdict = "⚪ NEUTRAL REGIME"
+        detail = f"{buy_count} buy / {sell_count} sell signals. No alert sent."
+        print(detail)
+        return
 
     message = (
         f"🚨 *PACK MARKET REGIME ALERT* 🚨\n\n"
         f"*Verdict:* {verdict}\n"
         f"*Price:* Rp{latest['Close']:,.0f}\n"
         f"*% vs 200 DMA:* {latest['pct_vs_200ma']:+.2f}%\n"
-        f"*RSI (14):* {latest['RSI14']:.1f}\n\n"
-        f"_{alert_body}_"
+        f"*RSI (14):* {latest['RSI14']:.1f}\n"
+        f"*USD/IDR:* {latest_fx['Close']:,.0f}\n\n"
+        f"_{detail}_"
     )
-
     send_telegram_msg(message)
 
 
