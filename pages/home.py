@@ -152,7 +152,7 @@ with col4:
     st.page_link("pages/btc_macro.py", label="Open BTC matrix")
 
 st.write("")
-col5, col6, col7, col8 = st.columns(4)
+col5, col6, col7 = st.columns(3)
 with col5:
     st.markdown("### 🪙 Gold")
     st.write("Safe-haven & yield opportunity cost.")
@@ -163,11 +163,9 @@ with col6:
     st.page_link("pages/foru_matrix.py", label="Open FORU matrix")
 with col7:
     st.markdown("### 💱 USD/IDR")
-    st.write("Hedging benchmark vs holding IDR.")
-with col8:
-    st.markdown("### 🏙️ DOOH")
-    st.write("Tech / AI pivot special situation.")
-    st.page_link("pages/dooh_matrix.py", label="Open DOOH matrix")
+    st.write("Currency and macro hedging benchmark.")
+    st.info("USD/IDR is currently tracked in the Command Center; its dedicated matrix is a planned enhancement.")
+
 
 st.markdown("""
 <div style='background-color: #1E2127; padding: 20px; border-radius: 10px; border: 1px solid #333; text-align: center; margin-top: 30px;'>
