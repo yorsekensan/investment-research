@@ -61,10 +61,13 @@ def calculate_asset_score(asset_ticker, data, asset_type):
     score = 0
     is_bull_regime = pd.notna(cur.get('SMA_200')) and cur['Close'] > cur['SMA_200']
 
-    if is_bull_regime: score += 30
-    if pd.notna(cur.get('SMA_50')) and cur['Close'] > cur['SMA_50']: score += 10
-    if pd.notna(cur.get('RSI')) and cur['RSI'] < 40 and is_bull_regime: score += 5
-    if pd.notna(cur.get('MACD')) and pd.notna(cur.get('Signal')) and cur['MACD'] > cur['Signal']: score += 10
+    # Standard matrices use 30/10/5/10 core weights. Transitional assets
+    # use their separate OBV-based model below; avoid double-counting weights.
+    if asset_type not in ["foru", "usdidr"]:
+        if is_bull_regime: score += 30
+        if pd.notna(cur.get('SMA_50')) and cur['Close'] > cur['SMA_50']: score += 10
+        if pd.notna(cur.get('RSI')) and cur['RSI'] < 40 and is_bull_regime: score += 5
+        if pd.notna(cur.get('MACD')) and pd.notna(cur.get('Signal')) and cur['MACD'] > cur['Signal']: score += 10
 
     if asset_type == "btc":
         if not s_dxy.empty and len(s_dxy) >= 50 and s_dxy.iloc[-1] < s_dxy.rolling(50).mean().iloc[-1]: score += 25
@@ -134,29 +137,37 @@ col1, col2, col3, col4 = st.columns(4)
 with col1:
     st.markdown("### 🏦 BBCA")
     st.write("Private structural compounder.")
+    st.page_link("pages/bbca_matrix.py", label="Open BBCA matrix")
 with col2:
     st.markdown("### ⛏️ ADRO")
     st.write("Cyclical coal exporter.")
+    st.page_link("pages/adro_matrix.py", label="Open ADRO matrix")
 with col3:
     st.markdown("### 📦 PACK")
-    st.write("Nickel transition & rights issue.")
+    st.write("Commodity / special situation.")
+    st.page_link("pages/pack_matrix.py", label="Open PACK matrix")
 with col4:
     st.markdown("### 📈 Bitcoin")
     st.write("Global liquidity tracking.")
+    st.page_link("pages/btc_macro.py", label="Open BTC matrix")
 
 st.write("")
 col5, col6, col7, col8 = st.columns(4)
 with col5:
     st.markdown("### 🪙 Gold")
     st.write("Safe-haven & yield opportunity cost.")
+    st.page_link("pages/gold_macro.py", label="Open Gold matrix")
 with col6:
     st.markdown("### 📰 FORU")
-    st.write("Mining pivot & HMETD dynamics.")
+    st.write("Transitional corporate-action case.")
+    st.page_link("pages/foru_matrix.py", label="Open FORU matrix")
 with col7:
     st.markdown("### 💱 USD/IDR")
     st.write("Hedging benchmark vs holding IDR.")
 with col8:
-    st.empty()
+    st.markdown("### 🏙️ DOOH")
+    st.write("Tech / AI pivot special situation.")
+    st.page_link("pages/dooh_matrix.py", label="Open DOOH matrix")
 
 st.markdown("""
 <div style='background-color: #1E2127; padding: 20px; border-radius: 10px; border: 1px solid #333; text-align: center; margin-top: 30px;'>
