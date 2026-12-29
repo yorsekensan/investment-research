@@ -51,10 +51,10 @@ else:
                 st.plotly_chart(fig2, use_container_width=True)
         with st.expander("Metric definitions and interpretation"):
             st.markdown(
-                "**Daily net inflow** — net creations/redemptions reported across covered funds. Positive means net inflow; negative means net outflow. It is not a direct measure of all BTC spot purchases/sales.\\n\\n"
-                "**Cumulative net inflow** — provider-reported cumulative flow; it is not the same as AUM because price changes and fund mechanics affect net assets.\\n\\n"
-                "**Total net assets** — reported fund assets in USD, a stock measure rather than a daily flow.\\n\\n"
-                "**Total value traded** — trading turnover, not net inflow and never a flow proxy.\\n\\n"
+                "**Daily net inflow** — net creations/redemptions reported across covered funds. Positive means net inflow; negative means net outflow. It is not a direct measure of all BTC spot purchases/sales.\n\n"
+                "**Cumulative net inflow** — provider-reported cumulative flow; it is not the same as AUM because price changes and fund mechanics affect net assets.\n\n"
+                "**Total net assets** — reported fund assets in USD, a stock measure rather than a daily flow.\n\n"
+                "**Total value traded** — trading turnover, not net inflow and never a flow proxy.\n\n"
                 "**T+1 and thresholds** — newest flow fields can be null until settlement. Nulls are preserved and excluded from settled headline values. There is no universal bullish/bearish dollar threshold; assess persistence, scale relative to AUM, price response and liquidity context."
             )
         with st.expander("Latest provider observations"):
