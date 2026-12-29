@@ -1,0 +1,114 @@
+{
+  "registry_version": 1,
+  "policy": {
+    "default_activation": "blocked",
+    "unclear_terms": "do_not_activate",
+    "public_display_requires_explicit_rights": true,
+    "commercial_use_requires_written_permission_and_legal_review": true
+  },
+  "sources": [
+    {
+      "id": "binance_spot_btcusdt",
+      "provider": "Binance",
+      "data_product": "Spot BTCUSDT klines",
+      "purpose": "BTC 1D/1W/1M OHLCV research",
+      "operational_status": "active",
+      "rights_status": "noncommercial_license_review_required",
+      "allowed_use": [
+        "internal_research_subject_to_current_terms"
+      ],
+      "not_cleared_for": [
+        "public_redistribution",
+        "commercial_use"
+      ],
+      "attribution_required": true,
+      "license_or_terms": "Binance API Market Data Terms; CC BY-NC-SA 4.0 identified in reviewed terms",
+      "evidence_url": "https://www.binance.com/en/terms",
+      "reviewed_on": "2026-12-29",
+      "activation_gate": "Existing integration monitored; public/commercial rights not declared cleared."
+    },
+    {
+      "id": "coinmetrics_community_btc",
+      "provider": "Coin Metrics",
+      "data_product": "Community API BTC daily AdrActCnt and HashRate",
+      "purpose": "BTC on-chain/network research",
+      "operational_status": "active",
+      "rights_status": "license_scope_review_required",
+      "allowed_use": [
+        "internal_research_subject_to_community_license"
+      ],
+      "not_cleared_for": [
+        "public_redistribution",
+        "commercial_use"
+      ],
+      "attribution_required": true,
+      "license_or_terms": "Verify Community data license and API terms against each intended use",
+      "evidence_url": "https://coinmetrics.io/community-network-data/",
+      "reviewed_on": "2026-12-29",
+      "activation_gate": "Existing integration monitored; public/commercial rights not declared cleared."
+    },
+    {
+      "id": "sosovalue_btc_etf",
+      "provider": "SoSoValue",
+      "data_product": "US spot BTC ETF summary/flows API",
+      "purpose": "BTC ETF flows and fund data",
+      "operational_status": "active",
+      "rights_status": "operational_monitoring_only_data_use_pending_written_clarification",
+      "allowed_use": [
+        "provider_terms_change_monitoring",
+        "limited_api_availability_smoke_check_without_persisting_or_displaying_response_data"
+      ],
+      "not_cleared_for": [
+        "public_display",
+        "redistribution",
+        "third_party_data_sharing",
+        "commercial_use",
+        "downstream_api_exposure",
+        "bulk_collection_or_independent_database_creation",
+        "distribution_of_derived_data",
+        "use_in_a_product_or_service_similar_to_or_competitive_with_sosovalue"
+      ],
+      "attribution_required": true,
+      "license_or_terms": "Free plan: no commercial use or redistribution; attribution required. API Terms additionally prohibit third-party sharing of API/derived data, bulk collection for independent databases or redistribution, proxy/gateway access, and similar/substitute/competitive products without prior written consent. Because this BTC platform includes an ETF research module, do not activate/display ETF API data until SoSoValue confirms in writing that this private non-commercial use is permitted.",
+      "evidence_url": "https://sosovalue.com/developer/legal",
+      "reviewed_on": "2026-12-29",
+      "activation_gate": "Only low-frequency API availability smoke checks (no response payload persistence/display) and public legal-document monitoring are enabled. ETF data ingestion, caching beyond transient request handling, dashboard display, exports, downstream access, and commercial/public use remain disabled pending written SoSoValue clarification and review.",
+      "legal_documents": [
+        {
+          "id": "sosovalue_api_terms",
+          "url": "https://sosovalue.com/developer/legal"
+        },
+        {
+          "id": "sosovalue_api_pricing",
+          "url": "https://sosovalue.com/developer/pricing"
+        },
+        {
+          "id": "sosovalue_api_docs",
+          "url": "https://sosovalue.com/developer/docs"
+        },
+        {
+          "id": "sosovalue_etf_api_reference",
+          "url": "https://sosovalue.com/developer/docs/reference/etf-summary-history"
+        }
+      ]
+    }
+  ],
+  "consumer_policy": {
+    "default_access": "deny",
+    "require_authentication": true,
+    "require_purpose_and_scope": true,
+    "require_attribution_when_provider_requires": true,
+    "prohibit_api_key_disclosure": true,
+    "prohibit_onward_redistribution_without_rights": true,
+    "prohibit_standalone_data_resale": true,
+    "require_rate_limits_and_audit_logs": true,
+    "require_revocation_and_suspension_controls": true,
+    "public_or_commercial_access_requires_written_provider_rights": true,
+    "status_model": [
+      "active",
+      "review_required",
+      "restricted",
+      "suspended"
+    ]
+  }
+}
