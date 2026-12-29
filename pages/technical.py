@@ -3,7 +3,7 @@ import yaml
 from pathlib import Path
 
 st.title("Technical Analysis")
-st.caption("Higher-timeframe Bitcoin research. Indicator lengths are counted in candles (bars), not fixed calendar days.")
+st.caption("Higher-timeframe Bitcoin research. Indicator lengths are counted in completed candles (bars), not fixed calendar days.")
 
 config_path = Path(__file__).resolve().parents[1] / "config" / "indicators.yaml"
 with config_path.open("r", encoding="utf-8") as f:
@@ -24,8 +24,17 @@ interval_descriptions = {
     "1M": "1 calendar month per candle",
 }
 st.caption(f"Selected: **{selected_timeframe}** · {interval_descriptions[selected_timeframe]}")
-st.warning("Price history provider is not connected. Charts, values, and signals are intentionally unavailable.")
-st.caption("Only completed candles will be used for confirmed indicator values; the currently forming candle will not trigger a confirmed signal.")
+
+st.info("The indicator calculation engine and unit tests are included. CI validation is pending, and a live BTC market-data provider is not connected yet, so no chart values or market interpretations are displayed.")
+
+with st.expander("Calculation engine status and rules"):
+    st.markdown(
+        "- Only completed candles are accepted; forming candles are filtered out.\n"
+        "- OHLCV values, timestamps, and duplicate candle closes are validated.\n"
+        "- MA 50/200 use arithmetic averages; EMA 13/21 use an SMA seed and recursive EMA.\n"
+        "- Stochastic RSI uses Wilder RSI(5), stochastic lookback 5, and 3/3 simple smoothing.\n"
+        "- Insufficient history and undefined Stochastic RSI values remain unavailable."
+    )
 
 for group in config.get("groups", []):
     st.subheader(group["name"])
