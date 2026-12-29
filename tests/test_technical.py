@@ -59,6 +59,20 @@ class TechnicalIndicatorTests(unittest.TestCase):
         self.assertTrue(result["ma_200"].isna().all())
         self.assertTrue(result["ema_13"].notna().any())
 
+    def test_stoch_rsi_warmup_requires_full_pipeline(self):
+        result = calculate_indicators(make_candles(40), "1D")
+        self.assertTrue(np.isnan(result.loc[12, "stoch_rsi_d"]))
+        self.assertFalse(np.isnan(result.loc[13, "stoch_rsi_d"]))
+
+    def test_flat_rsi_range_stays_undefined(self):
+        data = make_candles(40)
+        for column in ("open", "high", "low", "close"):
+            data[column] = 100.0
+        result = calculate_indicators(data, "1D")
+        self.assertTrue(result["stoch_rsi_raw"].isna().all())
+        self.assertTrue(result["stoch_rsi_k"].isna().all())
+        self.assertTrue(result["stoch_rsi_d"].isna().all())
+
     def test_invalid_timeframe_is_rejected(self):
         with self.assertRaises(ValueError):
             calculate_indicators(make_candles(), "3D")
