@@ -5,10 +5,15 @@ import plotly.express as px
 import streamlit as st
 
 from data_providers.cryptoetf import CryptoETFDataError, fetch_btc_etf_flows
+from data_providers.cryptoetf_archive import (
+    CryptoETFArchiveError,
+    fetch_private_cryptoetf_archive,
+    merge_archive_with_live,
+)
 
 
 st.title("US Spot Bitcoin ETF Flows")
-st.caption("Daily net creations/redemptions and current fund assets.")
+st.caption("Daily net creations/redemptions, fund-level positioning, and archived AUM snapshots.")
 st.markdown(
     'Data source: [CryptoETF API](https://cryptoetf.today/en/api) · '
     '[Terms](https://cryptoetf.today/en/terms). Free API use is limited to '
@@ -20,6 +25,10 @@ private_ack = str(
     st.secrets.get("CRYPTOETF_PRIVATE_USE_ACK", "") or
     os.getenv("CRYPTOETF_PRIVATE_USE_ACK", "")
 ).lower() == "true"
+github_token = (
+    st.secrets.get("BTC_ARCHIVE_GITHUB_TOKEN", "") or
+    os.getenv("BTC_ARCHIVE_GITHUB_TOKEN", "")
+)
 
 if not api_key:
     st.info(
@@ -38,14 +47,44 @@ else:
     def load_cryptoetf_snapshot(key: str):
         return fetch_btc_etf_flows(key)
 
+    @st.cache_data(ttl=3600, show_spinner=False)
+    def load_private_archive(token: str):
+        return fetch_private_cryptoetf_archive(token)
+
     try:
         with st.spinner("Loading ETF flow data…"):
             snapshot = load_cryptoetf_snapshot(api_key)
+        archive_loaded = False
+        aum_history = None
+        archive_error = None
 
-        if snapshot.flows.empty:
-            st.warning("No ETF flow observations are currently available.")
+        if github_token:
+            try:
+                archive = load_private_archive(github_token)
+                snapshot, aum_history = merge_archive_with_live(snapshot, archive)
+                archive_loaded = True
+            except CryptoETFArchiveError as exc:
+                archive_error = str(exc)
         else:
-            latest = snapshot.flows.dropna(subset=["total_net_flow_usd_m"]).iloc[-1]
+            st.info(
+                "Historical archive is not connected yet. Add "
+                "BTC_ARCHIVE_GITHUB_TOKEN to Streamlit Secrets to load data "
+                "from the private btc-intelligence-data repository. The live "
+                "CryptoETF API view remains limited to its rolling 30-day window."
+            )
+
+        if archive_error:
+            st.warning(
+                "Private historical archive could not be loaded. Showing the "
+                "live CryptoETF API window only; no archived values are substituted."
+            )
+            st.caption(archive_error)
+
+        valid_flows = snapshot.flows.dropna(subset=["total_net_flow_usd_m"])
+        if snapshot.flows.empty or valid_flows.empty:
+            st.warning("No aggregate ETF flow observations are currently available.")
+        else:
+            latest = valid_flows.iloc[-1]
             left, middle, right = st.columns(3)
             left.metric(
                 "Latest daily net flow",
@@ -60,23 +99,49 @@ else:
                 ),
                 help="Current snapshot; not historical daily AUM.",
             )
-            right.metric("History window", f"{snapshot.history_window_days} days")
+            right.metric(
+                "Flow observations",
+                f"{len(snapshot.flows):,} days",
+                help="Unique reporting dates after archive/live de-duplication.",
+            )
             st.caption(
                 f"Latest flow date: {latest['date']} · "
                 f"Provider updated: {snapshot.provider_updated_at or 'not supplied'} · "
                 f"Retrieved: {snapshot.retrieved_at.isoformat()}"
             )
+            if archive_loaded:
+                st.caption(
+                    f"Private archive: {archive.flow_observation_count:,} daily records · "
+                    f"{archive.first_flow_date} to {archive.last_flow_date} · "
+                    f"Archive retrieved: {archive.retrieved_at.isoformat()}. "
+                    "Live API values take precedence for matching reporting dates."
+                )
 
-            chart_data = snapshot.flows.dropna(subset=["total_net_flow_usd_m"])
+            chart_data = valid_flows.copy()
             fig = px.bar(
                 chart_data,
                 x="date",
                 y="total_net_flow_usd_m",
                 title="Daily US spot BTC ETF net flows",
-                labels={"date": "Reporting date (UTC)", "total_net_flow_usd_m": "Net flow (USD M)"},
+                labels={"date": "Reporting date", "total_net_flow_usd_m": "Net flow (USD M)"},
             )
             fig.add_hline(y=0, line_width=1, line_dash="dash")
             st.plotly_chart(fig, use_container_width=True)
+
+            cumulative = chart_data.sort_values("date").copy()
+            cumulative["cumulative_net_flow_usd_m"] = cumulative["total_net_flow_usd_m"].cumsum()
+            cumulative_fig = px.line(
+                cumulative,
+                x="date",
+                y="cumulative_net_flow_usd_m",
+                title="Cumulative net flows since first available observation",
+                labels={"date": "Reporting date", "cumulative_net_flow_usd_m": "Cumulative net flow (USD M)"},
+            )
+            st.plotly_chart(cumulative_fig, use_container_width=True)
+            st.caption(
+                "Cumulative flow starts at the earliest observation available in this archive; "
+                "it is not represented as the lifetime cumulative flow since ETF launch."
+            )
 
             st.subheader("Fund-level flows")
             available_dates = sorted(snapshot.funds["date"].dropna().unique(), reverse=True)
@@ -92,6 +157,25 @@ else:
                     selected[["ETF", "Issuer", "Net flow (USD M)"]],
                     hide_index=True,
                     use_container_width=True,
+                )
+
+            if archive_loaded and not snapshot.funds.empty:
+                st.subheader("Fund cumulative flows")
+                fund_totals = (
+                    snapshot.funds.groupby(["ticker", "issuer"], dropna=False)["net_flow_usd_m"]
+                    .sum(min_count=1)
+                    .reset_index()
+                    .sort_values("net_flow_usd_m", ascending=False, na_position="last")
+                )
+                fund_totals = fund_totals.rename(columns={
+                    "ticker": "ETF",
+                    "issuer": "Issuer",
+                    "net_flow_usd_m": "Cumulative net flow (USD M)",
+                })
+                st.dataframe(fund_totals, hide_index=True, use_container_width=True)
+                st.caption(
+                    "Fund cumulative totals cover only the reporting dates available in the archive. "
+                    "Missing fund values remain missing and are not treated as zero."
                 )
 
             if not snapshot.fund_assets.empty:
@@ -112,11 +196,28 @@ else:
                         use_container_width=True,
                     )
 
+            if archive_loaded and aum_history is not None and not aum_history.empty:
+                st.subheader("Historical aggregate AUM")
+                historical_aum = aum_history.dropna(subset=["total_net_assets_usd_m"])
+                if not historical_aum.empty:
+                    aum_fig = px.line(
+                        historical_aum,
+                        x="date",
+                        y="total_net_assets_usd_m",
+                        title="BTC ETF aggregate net assets (reported snapshots)",
+                        labels={"date": "Snapshot date", "total_net_assets_usd_m": "Net assets (USD M)"},
+                    )
+                    st.plotly_chart(aum_fig, use_container_width=True)
+                    st.caption(
+                        "AUM is a point-in-time snapshot, not daily flow. Historical coverage begins "
+                        "when snapshots have actually been archived; no backfill is fabricated."
+                    )
+
             st.caption(
-                "Flows are reported in USD millions. A null fund value means not reported, "
-                "not zero. BTC ETF flows are not a tape of spot-market BTC executions. "
-                "The provider's Free API history is limited to 30 days; no long-term "
-                "history is inferred. Traded value is not supplied by this endpoint."
+                "Flows are reported in USD millions. A null fund value means not reported, not zero. "
+                "BTC ETF flows are not a tape of spot-market BTC executions. The provider's Free API "
+                "history is limited to 30 days; longer history comes only from the private archive. "
+                "Traded value is not supplied by this endpoint."
             )
     except CryptoETFDataError as exc:
         st.error(f"ETF data unavailable: {exc}")
