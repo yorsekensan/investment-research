@@ -144,7 +144,7 @@ def run_monitor(session=None,now=None,registry_path=REGISTRY_PATH,state_path=STA
             if gh_token and repo:
                 try: number=sync_issue(client,gh_token,repo,f"sosovalue_legal_doc_{item['id']}",f"SoSoValue legal document {item['id']}",status,old,detail)
                 except Exception as exc: item["issue_sync_error"]=f"{type(exc).__name__}: {exc}"
-            if tg_token and tg_chat:
+            if tg_token and tg_chat and (old.get("status","unknown")!="unknown" or status!="healthy"):
                 try:
                     send_telegram(client,tg_token,tg_chat,f"SOSOVALUE LEGAL DOCUMENT: {status.upper()}\\nDocument: {item['id']}\\nURL: {item['url']}\\nDetail: {detail}\\nA human compliance review is required where status is REVIEW_REQUIRED.")
                     item["telegram_notified"]=True
