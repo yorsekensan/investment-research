@@ -91,6 +91,31 @@
           "url": "https://sosovalue.com/developer/docs/reference/etf-summary-history"
         }
       ]
+    },
+    {
+      "id": "cryptoetf_btc_etf",
+      "provider": "CryptoETF",
+      "data_product": "US spot BTC ETF daily aggregate and fund-level flows; current fund AUM snapshot",
+      "purpose": "Private BTC ETF flow research",
+      "operational_status": "active",
+      "rights_status": "free_personal_noncommercial_use",
+      "allowed_use": [
+        "personal_research",
+        "private_noncommercial_dashboard"
+      ],
+      "not_cleared_for": [
+        "public_display",
+        "commercial_use",
+        "resale",
+        "sublicensing",
+        "dataset_feed_or_api_redistribution",
+        "competing_data_service"
+      ],
+      "attribution_required": true,
+      "license_or_terms": "Free plan expressly permits personal, research, educational and other non-commercial use with visible attribution. Public display requires an eligible plan. Resale, sublicensing, dataset/feed/API redistribution and competing data services are prohibited under Free.",
+      "evidence_url": "https://cryptoetf.today/en/terms",
+      "reviewed_on": "2026-12-29",
+      "activation_gate": "Enabled only for a private, non-commercial dashboard with visible CryptoETF attribution. CRYPTOETF_PRIVATE_USE_ACK is an operator acknowledgement, not an access-control mechanism. Do not use the Free plan on a public deployment."
     }
   ],
   "consumer_policy": {

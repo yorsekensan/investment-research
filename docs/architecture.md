@@ -31,6 +31,12 @@ The Coin Metrics Community adapter retrieves only BTC daily AdrActCnt and HashRa
 
 See [On-chain Network Metrics](onchain_network_metrics.md) for definitions, coverage, and limitations.
 
+## Initial ETF flow integration
+
+The initial ETF page uses CryptoETF's BTC fund-flow endpoint and a separate BTC-only current-fund-AUM snapshot. The Free plan is limited to private non-commercial research with visible attribution; the page requires an operator acknowledgement and must not be deployed publicly under this plan. Flow history is rolling 30 days and daily T+1. Null fund flows remain missing, reported zero remains zero, and current AUM is not presented as historical AUM. Traded value is unavailable from the selected endpoint and is not proxied.
+
+See [ETF Flows](etf_flows.md) for provider rights, API details, field semantics and limitations.
+
 ## Data contract requirements
 
 Every observation should retain:
