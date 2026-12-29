@@ -1,0 +1,72 @@
+{
+  "registry_version": 1,
+  "policy": {
+    "default_activation": "blocked",
+    "unclear_terms": "do_not_activate",
+    "public_display_requires_explicit_rights": true,
+    "commercial_use_requires_written_permission_and_legal_review": true
+  },
+  "sources": [
+    {
+      "id": "binance_spot_btcusdt",
+      "provider": "Binance",
+      "data_product": "Spot BTCUSDT klines",
+      "purpose": "BTC 1D/1W/1M OHLCV research",
+      "operational_status": "active",
+      "rights_status": "noncommercial_license_review_required",
+      "allowed_use": [
+        "internal_research_subject_to_current_terms"
+      ],
+      "not_cleared_for": [
+        "public_redistribution",
+        "commercial_use"
+      ],
+      "attribution_required": true,
+      "license_or_terms": "Binance API Market Data Terms; CC BY-NC-SA 4.0 identified in reviewed terms",
+      "evidence_url": "https://www.binance.com/en/terms",
+      "reviewed_on": "2026-12-29",
+      "activation_gate": "Existing integration monitored; public/commercial rights not declared cleared."
+    },
+    {
+      "id": "coinmetrics_community_btc",
+      "provider": "Coin Metrics",
+      "data_product": "Community API BTC daily AdrActCnt and HashRate",
+      "purpose": "BTC on-chain/network research",
+      "operational_status": "active",
+      "rights_status": "license_scope_review_required",
+      "allowed_use": [
+        "internal_research_subject_to_community_license"
+      ],
+      "not_cleared_for": [
+        "public_redistribution",
+        "commercial_use"
+      ],
+      "attribution_required": true,
+      "license_or_terms": "Verify Community data license and API terms against each intended use",
+      "evidence_url": "https://coinmetrics.io/community-network-data/",
+      "reviewed_on": "2026-12-29",
+      "activation_gate": "Existing integration monitored; public/commercial rights not declared cleared."
+    },
+    {
+      "id": "sosovalue_btc_etf",
+      "provider": "SoSoValue",
+      "data_product": "US spot BTC ETF summary/flows API",
+      "purpose": "BTC ETF flows and fund data",
+      "operational_status": "inactive",
+      "rights_status": "redistribution_prohibited_unless_permission_granted",
+      "allowed_use": [
+        "private_api_evaluation_subject_to_provider_terms"
+      ],
+      "not_cleared_for": [
+        "public_display",
+        "redistribution",
+        "commercial_use"
+      ],
+      "attribution_required": true,
+      "license_or_terms": "Free API terms reviewed in project research state redistribution is prohibited",
+      "evidence_url": "https://sosovalue.com/developer/docs",
+      "reviewed_on": "2026-12-29",
+      "activation_gate": "Do not activate on public dashboard without written provider permission or access-controlled deployment."
+    }
+  ]
+}

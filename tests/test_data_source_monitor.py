@@ -1,0 +1,37 @@
+import json
+from datetime import datetime, timezone
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import Mock
+from monitor_data_sources import check_binance, check_coinmetrics, parse_utc, run_monitor
+
+class DataSourceMonitorTests(unittest.TestCase):
+    def test_timestamp_requires_timezone(self):
+        with self.assertRaises(ValueError): parse_utc("2026-12-29T00:00:00")
+    def test_binance_valid_daily_kline(self):
+        now=datetime(2026,12,29,12,tzinfo=timezone.utc); ms=int(now.timestamp()*1000); close=int(datetime(2026,12,29,0,tzinfo=timezone.utc).timestamp()*1000)
+        session=Mock(); t=Mock(); t.json.return_value={"serverTime":ms}; t.raise_for_status.return_value=None
+        k=Mock(); k.json.return_value=[[close-86400000,"87000","88000","86000","87500","10",close,"875000",100,"5","437500","0"]]; k.raise_for_status.return_value=None
+        session.get.side_effect=[t,k]
+        self.assertEqual(check_binance(session,now)["status"],"healthy")
+    def test_coinmetrics_valid_observation(self):
+        now=datetime(2026,12,29,12,tzinfo=timezone.utc); session=Mock(); r=Mock(); r.raise_for_status.return_value=None
+        r.json.return_value={"data":[{"asset":"btc","time":"2026-12-28T00:00:00Z","AdrActCnt":"450000","HashRate":"8.2e20"}]}; session.get.return_value=r
+        result=check_coinmetrics(session,now); self.assertEqual(result["status"],"healthy"); self.assertEqual(result["observation_age_hours"],36)
+    def test_coinmetrics_missing_metric_rejected(self):
+        session=Mock(); r=Mock(); r.raise_for_status.return_value=None; r.json.return_value={"data":[{"asset":"btc","time":"2026-12-28T00:00:00Z","AdrActCnt":"1"}]}; session.get.return_value=r
+        with self.assertRaises(ValueError): check_coinmetrics(session,datetime(2026,12,29,12,tzinfo=timezone.utc))
+    def test_monitor_persists_state_and_records_transition(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d); registry=root/"registry.json"; state=root/"state.json"
+            registry.write_text(json.dumps({"sources":[{"id":"binance_spot_btcusdt","provider":"Binance","operational_status":"active","rights_status":"review_required"}]}),encoding="utf-8")
+            now=datetime(2026,12,29,12,tzinfo=timezone.utc); ms=int(now.timestamp()*1000); close=int(datetime(2026,12,29,0,tzinfo=timezone.utc).timestamp()*1000)
+            session=Mock(); t=Mock(); t.json.return_value={"serverTime":ms}; t.raise_for_status.return_value=None
+            k=Mock(); k.json.return_value=[[close-86400000,"87000","88000","86000","87500","10",close,"875000",100,"5","437500","0"]]; k.raise_for_status.return_value=None; session.get.side_effect=[t,k]
+            result=run_monitor(session=session,now=now,registry_path=registry,state_path=state,env={})
+            self.assertFalse(result["has_critical"]); self.assertTrue(state.exists()); self.assertEqual(result["reports"][0]["status"],"healthy")
+            saved=json.loads(state.read_text(encoding="utf-8")); self.assertEqual(saved["sources"]["binance_spot_btcusdt"]["status"],"healthy")
+            self.assertEqual(len(result["transitions"]),1); self.assertFalse(result["transitions"][0]["telegram_notified"])
+
+if __name__=="__main__": unittest.main()
