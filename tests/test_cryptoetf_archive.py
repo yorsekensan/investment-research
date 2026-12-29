@@ -106,6 +106,7 @@ class CryptoETFArchiveTests(unittest.TestCase):
         archive = parse_cryptoetf_archive([
             flow_record("2026-12-28", 10.0, "2026-12-29T09:00:00Z", 10.0),
             flow_record("2026-12-27", -5.0, "2026-12-29T09:00:00Z", -5.0),
+            aum_record("2026-12-29", 1000.0, "2026-12-29T09:00:00Z"),
         ])
         live = CryptoETFFlowSnapshot(
             flows=pd.DataFrame([
@@ -127,6 +128,8 @@ class CryptoETFArchiveTests(unittest.TestCase):
         self.assertEqual(merged.flows.loc[merged.flows["date"] == date(2026, 12, 28), "total_net_flow_usd_m"].iloc[0], 11.0)
         self.assertEqual(len(aum), 1)
         self.assertEqual(aum.iloc[0]["total_net_assets_usd_m"], 1100.0)
+        self.assertEqual(aum.iloc[0]["coins_held"], 100.0)
+        self.assertEqual(aum.iloc[0]["supply_share_pct"], 0.5)
 
 
 if __name__ == "__main__":
