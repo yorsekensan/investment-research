@@ -80,10 +80,11 @@ else:
             )
             st.caption(archive_error)
 
-        if snapshot.flows.empty:
-            st.warning("No ETF flow observations are currently available.")
+        valid_flows = snapshot.flows.dropna(subset=["total_net_flow_usd_m"])
+        if snapshot.flows.empty or valid_flows.empty:
+            st.warning("No aggregate ETF flow observations are currently available.")
         else:
-            latest = snapshot.flows.dropna(subset=["total_net_flow_usd_m"]).iloc[-1]
+            latest = valid_flows.iloc[-1]
             left, middle, right = st.columns(3)
             left.metric(
                 "Latest daily net flow",
@@ -116,7 +117,7 @@ else:
                     "Live API values take precedence for matching reporting dates."
                 )
 
-            chart_data = snapshot.flows.dropna(subset=["total_net_flow_usd_m"]).copy()
+            chart_data = valid_flows.copy()
             fig = px.bar(
                 chart_data,
                 x="date",
