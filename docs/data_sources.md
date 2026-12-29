@@ -1,0 +1,33 @@
+# Data Sources & Free-Tier Policy
+
+## Policy
+
+The platform must remain usable without paid subscriptions. A provider is not approved merely because it has a free signup tier. Confirm endpoint coverage, history depth, quota, rate limits, attribution, licensing, redistribution terms, and whether automatic billing/overages can occur.
+
+Never commit API keys. When a quota is exhausted, stop or defer requests and display the last valid observation with its timestamp and stale status; do not silently switch to an unverified provider.
+
+## Candidate source register
+
+| Domain | Candidate | Intended use | Known limitation / validation task |
+|---|---|---|---|
+| On-chain/network | Coin Metrics Community API | Selected public network metrics | Community subset is limited versus paid products; verify each metric, history, license, and endpoint availability before use. |
+| ETF | SoSoValue API | Spot BTC ETF flow and fund data | Free API plan has quota and limited historical API coverage; verify exact endpoint, latest-row nulls, and terms. Collect daily snapshots to build history prospectively. |
+| ETF cross-check | Farside Investors public table | Manual reconciliation | Public table warns automated data may contain errors; do not make brittle scraping the sole production source. |
+| Bitcoin network | mempool.space API | Difficulty/network information and selected public data | Respect documented rate limits; not a substitute for all mining-economics metrics. |
+| Macro | FRED API | Selected US macro and rates series | API key required; series may have different owners, frequencies, release lags, and terms. |
+| Market reference | Yahoo Finance via yfinance | Possible research-only cross-check | Unofficial wrapper around Yahoo public interfaces; not a guaranteed production API. Review usage terms and reliability before adoption. |
+
+## Explicit exclusions
+
+- CryptoQuant free/basic access must not be assumed to include on-chain endpoints; the reviewed free tier is not sufficient for this platform's planned on-chain requirements.
+- No paid-only endpoint, free trial, or provider with unclear billing behaviour is to be activated without explicit user approval.
+- No scraping-based production dependency until terms, stability, and failure handling are reviewed.
+
+## Approval checklist per metric
+
+1. Exact metric definition and provider endpoint.
+2. Free access confirmed for that endpoint and required history.
+3. Quota/rate limit and refresh cadence recorded.
+4. License, attribution, and permitted personal/public use checked.
+5. Timestamp, timezone, units, revisions, and null semantics understood.
+6. Fallback behaviour documented; no fake or silently substituted values.

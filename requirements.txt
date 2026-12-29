@@ -1,9 +1,7 @@
-streamlit
-pandas
-numpy
-requests
-plotly
-yfinance
-xlsxwriter
-fpdf2
-matplotlib
+streamlit>=1.40,<2
+pandas>=2.2,<3
+numpy>=2.0,<3
+requests>=2.32,<3
+plotly>=5.24,<7
+pydantic>=2.9,<3
+PyYAML>=6.0,<7

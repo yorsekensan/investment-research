@@ -1,35 +1,70 @@
-# ⚡ YS Investment Research Terminal
+# BTC Intelligence Platform
 
-An institutional-grade quantitative research terminal focused on **BTC, Gold, USD/IDR**, and core Indonesian equities (**BBCA, ADRO, PACK, FORU**). Built on Python and Streamlit, this terminal evaluates assets using a **100-Point Hierarchical Conviction Matrix**.
+> **Bicara berdasarkan data, fakta, dan angka.**  
+> *No hype. No unsupported assumptions. No misleading signals.*
 
-## 🌐 Application Architecture
-The platform operates as a dual-layer engine:
-1. **Frontend Dashboard (Streamlit Cloud):** Interactive web application providing real-time conviction scoring, dynamic chart visualizations, risk-adjusted portfolio allocation, and historical backtesting.
-2. **Backend Automated Alerts (GitHub Actions):** Passively scheduled engine that crunches daily market data and broadcasts regime change alerts (with selective significant news) directly to Telegram.
+A personal Bitcoin research platform. The initial product scope is Bitcoin only. It is designed to combine market structure, technical analysis, institutional demand, on-chain valuation, mining economics, holder behaviour, and macro liquidity into a transparent research workflow.
 
-## 🚀 Core Features
-* **🏠 Command Center:** High-level dashboard aggregating conviction scores, live pricing, and macro regimes across tracked assets.
-* **📊 Macro Asset Matrices:** Specialized quantitative evaluation pages for BTC, Gold, USD/IDR, and Indonesian stocks.
-* **⚖️ Portfolio Allocator:** Interactive capital allocation tool.
-* **🔬 Historical Backtester:** Simulation engine for historical regime transitions.
+## Product principles
 
-## ⚙️ 100-Point Hierarchical Conviction Engine
+1. **Evidence before interpretation.** Raw observations, calculated indicators, interpretations, and hypotheses must remain distinguishable.
+2. **Traceable data.** Every displayed observation should carry its source, timestamp, unit, and relevant methodology.
+3. **No fabricated completeness.** Missing, unsupported, delayed, or stale data is labelled accordingly. No synthetic values or inferred live readings.
+4. **Context over simplistic signals.** Thresholds require historical or methodological justification. Not every metric has a universal bullish/bearish cutoff.
+5. **Free-first.** Prefer public/free sources. No paid API, trial, or auto-upgrade dependency is permitted without explicit approval.
+6. **Reproducible calculations.** Indicator parameters and calculation definitions belong in version-controlled configuration and documentation.
 
-Regimes are evaluated daily using a weighted multi-factor model tailored per asset type:
-- Long-Term Trend, Macro Overlay (DXY, ^TNX, USD/IDR, etc.), Sector Relative Strength, Medium-Term Trend, Trend Velocity (MACD), Momentum (RSI).
+## Research modules
 
-### Regime Thresholds
-* 🟢 **Macro Bull Engine:** `Score ≥ 70%`
-* ⚪ **Neutral / Sideways Chop:** `31% ≤ Score ≤ 69%`
-* 🔴 **Severe Bear Market:** `Score ≤ 30%`
+| Module | Intended coverage | Initial status |
+|---|---|---|
+| Technical | MA 50/200, EMA 13/21, Stochastic RSI 5,3,3; additional indicators evaluated separately | Framework |
+| ETF flows | Daily net flows, cumulative flows, AUM, holdings, price/flow context | Source evaluation |
+| On-chain | MVRV, MVRV Z-Score, Realized Price, NUPL, SOPR/aSOPR | Source/rights evaluation |
+| Mining | Hashrate, difficulty, hashprice, miner revenue, Puell Multiple | Source evaluation |
+| Holder & exchange | Exchange reserves/netflows, LTH/STH, accumulation and distribution | Source evaluation |
+| Macro & liquidity | DXY, yields, Fed/liquidity series, equity risk context | Source evaluation |
+| Research | Evidence-led synthesis, scenarios, uncertainty, and source log | Framework |
 
----
+A module is not considered live merely because its page exists. Each metric must pass source, licensing, freshness, and validation checks first.
 
-## ☁️ Online Deployment & Cloud Setup
+## Architecture
 
-Optimized for zero-cost serverless hosting via Streamlit Community Cloud and GitHub Actions.
+The application starts as a **modular monolith**:
+- Streamlit presentation layer
+- Provider adapters for external data
+- Validation and canonical data contracts
+- Indicator/research modules
+- Local analytical storage where persistence is appropriate
 
-### Automated Alerts (GitHub Actions)
-Configure secrets: `TELEGRAM_TOKEN` and `TELEGRAM_CHAT_ID`.
+No microservices, paid infrastructure, or unnecessary backend framework at this stage. Scheduled ingestion and notifications are later milestones, not assumed capabilities of the current app.
 
----
+## Local development
+
+```bash
+python -m venv .venv
+source .venv/bin/activate   # Windows: .venv\\Scripts\\activate
+pip install -r requirements.txt
+streamlit run app.py
+```
+
+The current foundation intentionally contains no hard-coded market readings and requires no API secrets to start.
+
+## Documentation
+
+- [Architecture](docs/architecture.md)
+- [Data sources and access policy](docs/data_sources.md)
+- [Indicator methodology standard](docs/indicator_methodology.md)
+- [Indicator configuration](config/indicators.yaml)
+
+## Roadmap
+
+1. Establish application and data contracts.
+2. Implement and test the technical indicator engine.
+3. Integrate and validate free market/ETF/macro sources.
+4. Add on-chain and mining metrics only where free access and usage rights are defensible.
+5. Build historical storage, scheduled refresh, alerts, and mobile delivery after the data foundation is reliable.
+
+## Disclaimer
+
+This is a personal research and educational tool, not investment advice or an execution system. Indicators can fail, providers can revise data, and historical relationships do not guarantee future outcomes.
