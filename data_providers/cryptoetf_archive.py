@@ -1,7 +1,7 @@
 """Read the private CryptoETF historical archive from GitHub.
 
-The archive repository is private and is accessed with a fine-grained,
-read-only GitHub token. Only CryptoETF JSONL records are parsed.
+The archive repository is private and is accessed with a short-lived
+GitHub App installation token. Only CryptoETF JSONL records are parsed.
 """
 from __future__ import annotations
 
