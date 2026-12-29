@@ -71,9 +71,13 @@ def check_sosovalue_api(session, api_key):
         return {"status":"warning","message":"SOSOVALUE_API_KEY is not configured; authenticated API availability cannot be verified."}
     r=session.get(f"{SOSOVALUE_BASE}/etfs/summary-history",headers={"x-soso-api-key":api_key},params={"symbol":"BTC","country_code":"US","limit":1},timeout=TIMEOUT)
     r.raise_for_status(); payload=r.json()
-    if not isinstance(payload,dict) or payload.get("code")!=0 or not isinstance(payload.get("data"),list):
-        raise ValueError("SoSoValue API smoke check returned an invalid response envelope.")
-    return {"status":"healthy","message":"SoSoValue authenticated ETF summary-history endpoint and response envelope are valid."}
+    rows=payload.get("data") if isinstance(payload,dict) else None
+    if not isinstance(payload,dict) or payload.get("code")!=0 or not isinstance(rows,list) or not rows:
+        raise ValueError("SoSoValue API smoke check returned an invalid or empty response envelope.")
+    required=("date","total_net_inflow","total_value_traded","total_net_assets","cum_net_inflow")
+    if not isinstance(rows[0],dict) or any(key not in rows[0] or rows[0][key] is None for key in required):
+        raise ValueError("SoSoValue ETF summary-history row is missing required fields.")
+    return {"status":"healthy","message":"SoSoValue authenticated ETF summary-history endpoint and response schema are valid."}
 
 def check_legal_documents(session, documents, previous_hashes):
     results=[]; changes=[]
@@ -84,7 +88,10 @@ def check_legal_documents(session, documents, previous_hashes):
             if not r.content: raise ValueError("Official document returned an empty body.")
             digest=hashlib.sha256(r.content).hexdigest(); old=previous_hashes.get(doc_id,{})
             changed=bool(old.get("sha256") and old["sha256"]!=digest)
-            item={"id":doc_id,"url":url,"status":"review_required" if changed else "healthy","sha256":digest,"checked_at":utc_now().isoformat(),"http_status":r.status_code,"content_type":r.headers.get("Content-Type","")}
+            # A legal review is latched until a human explicitly clears it in persisted state.
+            review_latched=old.get("status")=="review_required"
+            status="review_required" if changed or review_latched else "healthy"
+            item={"id":doc_id,"url":url,"status":status,"sha256":digest,"checked_at":utc_now().isoformat(),"http_status":r.status_code,"content_type":r.headers.get("Content-Type","")}
             if changed: changes.append({"document_id":doc_id,"url":url,"previous_sha256":old.get("sha256"),"current_sha256":digest})
         except Exception as exc:
             item={"id":doc_id,"url":url,"status":"warning","checked_at":utc_now().isoformat(),"message":f"{type(exc).__name__}: {exc}"}
@@ -125,10 +132,25 @@ def run_monitor(session=None,now=None,registry_path=REGISTRY_PATH,state_path=STA
         sources[sid]=record
         reports.append({"source_id":sid,"provider":source.get("provider",sid),"status":status,"message":result["message"],"rights_status":source.get("rights_status","unknown")})
     legal_source=next((x for x in registry.get("sources",[]) if x.get("id")=="sosovalue_btc_etf"),{})
-    legal_results,legal_changes=check_legal_documents(client,legal_source.get("legal_documents",[]),previous_state.get("legal_documents",{}))
+    previous_legal=previous_state.get("legal_documents",{})
+    legal_results,legal_changes=check_legal_documents(client,legal_source.get("legal_documents",[]),previous_legal)
     legal_state={x["id"]:x for x in legal_results}
     tg_token=environment.get("TELEGRAM_TOKEN","").strip(); tg_chat=environment.get("TELEGRAM_CHAT_ID","").strip()
     gh_token=environment.get("GITHUB_TOKEN","").strip(); repo=environment.get("GITHUB_REPOSITORY","").strip()
+    for item in legal_results:
+        old=previous_legal.get(item["id"],{}); status=item["status"]; number=old.get("issue_number")
+        if status!=old.get("status","unknown"):
+            detail=f"Official SoSoValue document status changed to {status}. URL: {item['url']}. {item.get('message','')}"
+            if gh_token and repo:
+                try: number=sync_issue(client,gh_token,repo,f"sosovalue_legal_doc_{item['id']}",f"SoSoValue legal document {item['id']}",status,old,detail)
+                except Exception as exc: item["issue_sync_error"]=f"{type(exc).__name__}: {exc}"
+            if tg_token and tg_chat:
+                try:
+                    send_telegram(client,tg_token,tg_chat,f"SOSOVALUE LEGAL DOCUMENT: {status.upper()}\\nDocument: {item['id']}\\nURL: {item['url']}\\nDetail: {detail}\\nA human compliance review is required where status is REVIEW_REQUIRED.")
+                    item["telegram_notified"]=True
+                except Exception as exc: item["telegram_error"]=f"{type(exc).__name__}: {exc}"
+            else: item["telegram_notified"]=False
+        item["issue_number"]=number
     for event in transitions:
         sid=event["source_id"]; old=previous.get(sid,{}); number=old.get("issue_number")
         if gh_token and repo:
