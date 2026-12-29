@@ -15,6 +15,25 @@ class DataSourceMonitorTests(unittest.TestCase):
         k=Mock(); k.json.return_value=[[close-86400000,"87000","88000","86000","87500","10",close,"875000",100,"5","437500","0"]]; k.raise_for_status.return_value=None
         session.get.side_effect=[t,k]
         self.assertEqual(check_binance(session,now)["status"],"healthy")
+    def test_binance_ignores_forming_candle(self):
+        now=datetime(2026,12,29,12,tzinfo=timezone.utc); ms=int(now.timestamp()*1000)
+        closed=int(datetime(2026,12,29,0,tzinfo=timezone.utc).timestamp()*1000)
+        forming=int(datetime(2026,12,30,0,tzinfo=timezone.utc).timestamp()*1000)
+        session=Mock(); t=Mock(); t.json.return_value={"serverTime":ms}; t.raise_for_status.return_value=None
+        k=Mock(); k.json.return_value=[
+            [closed-86400000,"87000","88000","86000","87500","10",closed,"875000",100,"5","437500","0"],
+            [closed,"87500","89000","87000","88000","11",forming,"968000",110,"6","528000","0"]
+        ]; k.raise_for_status.return_value=None; session.get.side_effect=[t,k]
+        result=check_binance(session,now)
+        self.assertEqual(result["latest_observation_at"],datetime.fromtimestamp(closed/1000,tz=timezone.utc).isoformat())
+
+    def test_coinmetrics_null_latest_metric_is_not_healthy(self):
+        session=Mock(); r=Mock(); r.raise_for_status.return_value=None
+        r.json.return_value={"data":[{"asset":"btc","time":"2026-12-28T00:00:00Z","AdrActCnt":None,"HashRate":"8.2e20"}]}
+        session.get.return_value=r
+        with self.assertRaises(ValueError):
+            check_coinmetrics(session,datetime(2026,12,29,12,tzinfo=timezone.utc))
+
     def test_coinmetrics_valid_observation(self):
         now=datetime(2026,12,29,12,tzinfo=timezone.utc); session=Mock(); r=Mock(); r.raise_for_status.return_value=None
         r.json.return_value={"data":[{"asset":"btc","time":"2026-12-28T00:00:00Z","AdrActCnt":"450000","HashRate":"8.2e20"}]}; session.get.return_value=r
