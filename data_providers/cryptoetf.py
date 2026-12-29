@@ -149,7 +149,9 @@ def fetch_btc_etf_flows(
             })
 
     flows = pd.DataFrame(flow_rows).sort_values("date").reset_index(drop=True)
-    fund_flows = pd.DataFrame(fund_rows).sort_values(["date", "ticker"]).reset_index(drop=True)
+    fund_flows = pd.DataFrame(
+        fund_rows, columns=["date", "ticker", "issuer", "net_flow_usd_m"]
+    ).sort_values(["date", "ticker"]).reset_index(drop=True)
 
     # AUM is a current snapshot, not a historical daily series. Keep it separate.
     funds_payload = _get_json(client, api_key.strip(), FUNDS_PATH)
