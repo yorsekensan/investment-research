@@ -11,13 +11,15 @@ import io
 import re
 from datetime import datetime
 from decimal import Decimal, InvalidOperation
-from typing import Iterable, Optional
+from typing import Optional
 
 from data_providers.etf_flow_contract import EtfFlowObservation
 
 PROVIDER = "Farside"
+# Keep the legacy ARKB label for historical exports and TBIT for the current
+# ticker. Farside's live table switched the displayed ticker to TBIT in 2026.
 FUND_COLUMNS = (
-    "IBIT", "FBTC", "BITB", "ARKB", "BTCO", "EZBC", "BRRR",
+    "IBIT", "FBTC", "BITB", "ARKB", "TBIT", "BTCO", "EZBC", "BRRR",
     "HODL", "BTCW", "GBTC", "BTC", "MSBT", "Total",
 )
 
