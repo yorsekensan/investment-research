@@ -8,6 +8,7 @@ from unittest.mock import Mock
 import pandas as pd
 import requests
 
+from data_providers.cryptoetf import CryptoETFFlowSnapshot
 from data_providers.cryptoetf_archive import (
     CryptoETFArchiveError,
     fetch_private_cryptoetf_archive,
@@ -106,20 +107,22 @@ class CryptoETFArchiveTests(unittest.TestCase):
             flow_record("2026-12-28", 10.0, "2026-12-29T09:00:00Z", 10.0),
             flow_record("2026-12-27", -5.0, "2026-12-29T09:00:00Z", -5.0),
         ])
-        class Live:
-            flows = pd.DataFrame([
+        live = CryptoETFFlowSnapshot(
+            flows=pd.DataFrame([
                 {"date": date(2026, 12, 28), "total_net_flow_usd_m": 11.0},
                 {"date": date(2026, 12, 29), "total_net_flow_usd_m": 2.0},
-            ])
-            funds = pd.DataFrame([
+            ]),
+            funds=pd.DataFrame([
                 {"date": date(2026, 12, 28), "ticker": "IBIT", "issuer": "BlackRock", "net_flow_usd_m": 11.0}
-            ])
-            total_net_assets_usd_m = 1100.0
-            assets_as_of = date(2026, 12, 29)
-            retrieved_at = datetime(2026, 12, 30, tzinfo=timezone.utc)
-            provider_updated_at = None
-            history_window_days = 30
-        merged, aum = merge_archive_with_live(Live, archive)
+            ]),
+            fund_assets=pd.DataFrame(),
+            total_net_assets_usd_m=1100.0,
+            assets_as_of=date(2026, 12, 29),
+            provider_updated_at=None,
+            retrieved_at=datetime(2026, 12, 30, tzinfo=timezone.utc),
+            history_window_days=30,
+        )
+        merged, aum = merge_archive_with_live(live, archive)
         self.assertEqual(len(merged.flows), 3)
         self.assertEqual(merged.flows.loc[merged.flows["date"] == date(2026, 12, 28), "total_net_flow_usd_m"].iloc[0], 11.0)
         self.assertEqual(len(aum), 1)
