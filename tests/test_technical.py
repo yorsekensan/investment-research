@@ -76,7 +76,7 @@ class TechnicalIndicatorTests(unittest.TestCase):
 
     def test_duplicate_candle_close_time_is_rejected(self):
         data = make_candles()
-        data.loc[1, "close_time"] = data.loc[0, "close_time"]
+        data.loc[1, "close_time"] = data.loc[2, "close_time"]
         with self.assertRaises(ValueError):
             calculate_indicators(data, "1D")
 
