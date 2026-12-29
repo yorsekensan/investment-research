@@ -19,7 +19,7 @@ A personal Bitcoin research platform. The initial product scope is Bitcoin only.
 | Module | Intended coverage | Initial status |
 |---|---|---|
 | Technical | MA 50/200, EMA 13/21, Stochastic RSI 5,3,3 | Live market-data integration |
-| ETF flows | Daily net flows, cumulative flows, AUM, holdings, price/flow context | Source evaluation |
+| ETF flows | Daily aggregate and fund-level net flows; current AUM snapshot | CryptoETF API (private non-commercial Free plan; 30-day history) |
 | On-chain / network | Daily active addresses and mean hash rate; valuation/holder metrics evaluated separately | Initial community data integration |
 | Mining | Hashrate, difficulty, hashprice, miner revenue, Puell Multiple | Source evaluation |
 | Holder & exchange | Exchange reserves/netflows, LTH/STH, accumulation and distribution | Source evaluation |
@@ -48,7 +48,7 @@ pip install -r requirements.txt
 streamlit run app.py
 ```
 
-The current foundation intentionally contains no hard-coded market readings and requires no API secrets to start.
+The app starts without API secrets. Private ETF flow research requires a free CryptoETF API key and explicit private-use acknowledgement; see [ETF flow methodology](docs/etf_flows.md).
 
 ## Documentation
 
@@ -57,6 +57,7 @@ The current foundation intentionally contains no hard-coded market readings and 
 - [Indicator methodology standard](docs/indicator_methodology.md)
 - [Indicator configuration](config/indicators.yaml)
 - [On-chain network metrics](docs/onchain_network_metrics.md)
+- [ETF flow methodology](docs/etf_flows.md)
 
 ## Roadmap
 
