@@ -146,7 +146,7 @@ def run_monitor(session=None,now=None,registry_path=REGISTRY_PATH,state_path=STA
                 except Exception as exc: item["issue_sync_error"]=f"{type(exc).__name__}: {exc}"
             if tg_token and tg_chat and (old.get("status","unknown")!="unknown" or status!="healthy"):
                 try:
-                    send_telegram(client,tg_token,tg_chat,f"SOSOVALUE LEGAL DOCUMENT: {status.upper()}\\nDocument: {item['id']}\\nURL: {item['url']}\\nDetail: {detail}\\nA human compliance review is required where status is REVIEW_REQUIRED.")
+                    send_telegram(client,tg_token,tg_chat,f"SOSOVALUE LEGAL DOCUMENT: {status.upper()}\nDocument: {item['id']}\nURL: {item['url']}\nDetail: {detail}\nA human compliance review is required where status is REVIEW_REQUIRED.")
                     item["telegram_notified"]=True
                 except Exception as exc: item["telegram_error"]=f"{type(exc).__name__}: {exc}"
             else: item["telegram_notified"]=False
@@ -157,13 +157,13 @@ def run_monitor(session=None,now=None,registry_path=REGISTRY_PATH,state_path=STA
             try: number=sync_issue(client,gh_token,repo,sid,event["provider"],event["to"],old,event["message"])
             except Exception as exc: event["issue_sync_error"]=f"{type(exc).__name__}: {exc}"
         sources[sid]["issue_number"]=number
-        if tg_token and tg_chat:
+        if tg_token and tg_chat and (event["from"]!="unknown" or event["to"]!="healthy"):
             try:
                 send_telegram(client,tg_token,tg_chat,f"BTC DATA HEALTH: {event['to'].upper()}\nProvider: {event['provider']}\nSource: {sid}\nPrevious: {event['from']}\nDetail: {event['message']}\nChecked UTC: {current.isoformat()}")
                 event["telegram_notified"]=True
             except Exception as exc: event["telegram_error"]=f"{type(exc).__name__}: {exc}"
         else:
-            event["telegram_notified"]=False; event["telegram_error"]="Telegram secrets not configured."
+            event["telegram_notified"]=False; event["telegram_error"]=None if event["to"]=="healthy" and event["from"]=="unknown" else "Telegram secrets not configured."
     for change in legal_changes:
         if tg_token and tg_chat:
             try:
