@@ -25,7 +25,7 @@ interval_descriptions = {
 }
 st.caption(f"Selected: **{selected_timeframe}** · {interval_descriptions[selected_timeframe]}")
 
-st.info("The indicator calculation engine is implemented and unit-tested. A live BTC market-data provider is not connected yet, so no chart values or market interpretations are displayed.")
+st.info("The indicator calculation engine and unit tests are included. CI validation is pending, and a live BTC market-data provider is not connected yet, so no chart values or market interpretations are displayed.")
 
 with st.expander("Calculation engine status and rules"):
     st.markdown(
