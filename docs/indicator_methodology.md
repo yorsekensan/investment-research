@@ -20,14 +20,24 @@ Every indicator shown in the platform must document:
 
 Do not blend these categories in a single unexplained score.
 
-## Technical indicator defaults
+## Chart timeframes
 
-The configured user-selected parameters are:
-- SMA 50 and SMA 200
+The technical chart offers exchange-style intervals:
+- 15m, 30m
+- 1h, 2h, 4h, 6h, 8h, 12h
+- 1D, 3D, 1W, 1M
+
+All lookbacks are measured in **bars/candles**, not fixed calendar days. For example, MA 200 on a 15-minute chart covers 200 completed 15-minute candles, while MA 200 on a monthly chart covers 200 completed monthly candles. Changing chart timeframe therefore changes the analytical horizon without changing the indicator's configured length.
+
+Only completed candles are used for confirmed indicator readings. The current, still-forming candle may be displayed as market information later, but must not silently alter confirmed signals. Provider-specific candle boundaries and UTC handling must be normalized.
+
+## Technical indicator parameters
+
+- MA 50 and MA 200
 - EMA 13 and EMA 21
-- Stochastic RSI (RSI length 5, %K smoothing 3, %D smoothing 3)
+- Stochastic RSI: RSI length 5, Stochastic lookback 5, %K smoothing 3, %D smoothing 3
 
-The timeframe is provisionally configured as daily (1d), pending explicit confirmation. Only completed candles should be used for daily signals. The Stochastic RSI implementation must specify RSI calculation method, stochastic lookback, smoothing method, and warm-up policy before results are published.
+The label **MA** is used in the interface. Its precise averaging variant must be implemented consistently and documented in code before publishing calculated values. EMA remains explicitly exponential.
 
 ## Threshold discipline
 
