@@ -38,7 +38,8 @@ Coin Metrics defines this as the count of unique addresses active as an originat
 
 Coin Metrics defines this as the mean rate at which miners solve hashes during the interval.
 
-- Unit: hashes per second (H/s).
+- Provider unit: hashes per second (H/s).
+- Dashboard display: exahashes per second (EH/s), calculated as H/s divided by 10^18.
 - Interpretation: estimated computational work rate supporting the network.
 - Not equivalent to: miner revenue, profitability, or a direct price signal.
 - Important caveats: estimates and provider methodology may differ; changes should be read with difficulty, block production, fees, issuance, and mining economics.

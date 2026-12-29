@@ -46,25 +46,26 @@ try:
 
     col1, col2 = st.columns(2)
     col1.metric("Active Addresses", metric_text(latest["AdrActCnt"]))
-    col2.metric("Mean Hash Rate", metric_text(latest["HashRate"], " H/s"))
+    col2.metric("Mean Hash Rate", metric_text(latest["HashRate"] / 1e18, " EH/s"))
 
+    chart_data = data.assign(HashRate_EH_s=data["HashRate"] / 1e18)
     fig = make_subplots(
         rows=2,
         cols=1,
         shared_xaxes=True,
         vertical_spacing=0.12,
-        subplot_titles=("Active Addresses · daily", "Mean Hash Rate · hashes per second"),
+        subplot_titles=("Active Addresses · daily", "Mean Hash Rate · EH/s"),
     )
     fig.add_trace(
-        go.Scatter(x=data["time"], y=data["AdrActCnt"], mode="lines", name="Active Addresses"),
+        go.Scatter(x=chart_data["time"], y=chart_data["AdrActCnt"], mode="lines", name="Active Addresses"),
         row=1, col=1,
     )
     fig.add_trace(
-        go.Scatter(x=data["time"], y=data["HashRate"], mode="lines", name="Mean Hash Rate"),
+        go.Scatter(x=chart_data["time"], y=chart_data["HashRate_EH_s"], mode="lines", name="Mean Hash Rate"),
         row=2, col=1,
     )
     fig.update_yaxes(title_text="Addresses/day", row=1, col=1)
-    fig.update_yaxes(title_text="H/s", row=2, col=1)
+    fig.update_yaxes(title_text="EH/s", row=2, col=1)
     fig.update_layout(height=650, legend_orientation="h", margin=dict(l=20, r=20, t=70, b=20))
     st.plotly_chart(fig, use_container_width=True)
 
