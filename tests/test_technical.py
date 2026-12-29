@@ -7,7 +7,7 @@ from analytics.technical import calculate_indicators
 
 
 def make_candles(count=260, unfinished_last=False):
-    close = 100.0 + np.arange(count, dtype=float) * 0.7 + np.sin(np.arange(count) / 4.0)
+    close = 100.0 + np.arange(count, dtype=float) * 0.15 + 2.0 * np.sin(np.arange(count) / 2.0)
     opened = close - 0.2
     high = np.maximum(opened, close) + 0.5
     low = np.minimum(opened, close) - 0.5
