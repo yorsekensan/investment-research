@@ -145,7 +145,7 @@ def run_monitor(session=None,now=None,registry_path=REGISTRY_PATH,state_path=STA
     for change in legal_changes:
         if tg_token and tg_chat:
             try:
-                send_telegram(client,tg_token,tg_chat,f"PROVIDER TERMS CHANGE DETECTED\\nProvider: SoSoValue\\nDocument: {change['document_id']}\\nURL: {change['url']}\\nAction: HUMAN COMPLIANCE REVIEW REQUIRED. Public display/redistribution remains blocked.")
+                send_telegram(client,tg_token,tg_chat,f"PROVIDER TERMS CHANGE DETECTED\nProvider: SoSoValue\nDocument: {change['document_id']}\nURL: {change['url']}\nAction: HUMAN COMPLIANCE REVIEW REQUIRED. Public display/redistribution remains blocked.")
                 change["telegram_notified"]=True
             except Exception as exc: change["telegram_error"]=f"{type(exc).__name__}: {exc}"
         else: change["telegram_notified"]=False
