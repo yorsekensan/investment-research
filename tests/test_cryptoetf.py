@@ -49,6 +49,8 @@ class CryptoETFAdapterTests(unittest.TestCase):
         self.assertEqual(snapshot.flows.iloc[1]["total_net_flow_usd_m"], 0)
         self.assertTrue(pd.isna(snapshot.funds.iloc[1]["net_flow_usd_m"]))
         self.assertEqual(snapshot.total_net_assets_usd_m, 12345.6)
+        self.assertEqual(snapshot.fund_assets.iloc[0]["ticker"], "IBIT")
+        self.assertEqual(snapshot.fund_assets.iloc[0]["net_assets_usd_m"], 10000.0)
         self.assertEqual(snapshot.assets_as_of, date(2026, 12, 24))
         self.assertEqual(snapshot.history_window_days, 30)
         self.assertEqual(snapshot.provider_updated_at, datetime(2026, 12, 29, 4, 47, 15, tzinfo=timezone.utc))
