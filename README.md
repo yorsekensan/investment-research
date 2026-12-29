@@ -54,6 +54,7 @@ The current foundation intentionally contains no hard-coded market readings and 
 
 - [Architecture](docs/architecture.md)
 - [Data sources and access policy](docs/data_sources.md)
+- [ETF flow provider contract and Farside handling](docs/etf_flow_provider_contract.md)
 - [Indicator methodology standard](docs/indicator_methodology.md)
 - [Indicator configuration](config/indicators.yaml)
 - [On-chain network metrics](docs/onchain_network_metrics.md)
