@@ -24,6 +24,7 @@ if not api_key:
     st.warning("ETF data integration is implemented but not activated: API key is not configured.")
     st.markdown("Create a free SoSoValue API key, then add it in Streamlit Cloud → App settings → Secrets:")
     st.code('SOSOVALUE_API_KEY = "YOUR_API_KEY"', language="toml")
+    st.warning("SoSoValue Free prohibits redistribution. If this dashboard is publicly accessible, do not add the key until SoSoValue confirms this display is permitted or app access is restricted.")
     st.caption("The key is not stored in this repository. Free quota: 10,000 calls/month; no paid upgrade is configured.")
 else:
     try:
