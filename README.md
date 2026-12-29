@@ -48,7 +48,7 @@ pip install -r requirements.txt
 streamlit run app.py
 ```
 
-The app starts without API secrets. Private ETF flow research requires a free CryptoETF API key, a private-use acknowledgement, and (for history beyond the provider's rolling 30-day window) a read-only token for the private archive; see [ETF flow methodology](docs/etf_flows.md).
+The app starts without API secrets. Private ETF flow research requires a free CryptoETF API key, a private-use acknowledgement, and (for history beyond the provider's rolling 30-day window) GitHub App credentials for the private archive; see [ETF flow methodology](docs/etf_flows.md).
 
 ## Documentation
 
