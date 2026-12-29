@@ -76,7 +76,7 @@ else:
                 archive = load_private_archive(installation_token)
                 snapshot, aum_history = merge_archive_with_live(snapshot, archive)
                 archive_loaded = True
-            except (GitHubAppAuthError, CryptoETFArchiveError) as exc:
+            except (GitHubAppAuthError, CryptoETFArchiveError, ValueError) as exc:
                 archive_error = str(exc)
         else:
             st.info(
