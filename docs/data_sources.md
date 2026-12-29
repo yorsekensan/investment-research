@@ -32,3 +32,8 @@ Never commit API keys. When a quota is exhausted, stop or defer requests and dis
 4. License, attribution, and permitted personal/public use checked.
 5. Timestamp, timezone, units, revisions, and null semantics understood.
 6. Fallback behaviour documented; no fake or silently substituted values.
+
+
+## Compliance and health monitoring
+
+The source registry is authoritative for operational status and permitted use. Health checks do not grant legal rights. SoSoValue official terms, pricing, documentation, and endpoint reference pages are fingerprinted every six hours. A detected content change triggers human compliance review; automated hashing does not interpret legal meaning. See [Platform API & Downstream Consumer Usage Policy](source_usage_policy.md).

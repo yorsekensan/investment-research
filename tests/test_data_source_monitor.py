@@ -4,9 +4,23 @@ from pathlib import Path
 import tempfile
 import unittest
 from unittest.mock import Mock
-from monitor_data_sources import check_binance, check_coinmetrics, parse_utc, run_monitor
+from monitor_data_sources import check_binance, check_coinmetrics, check_sosovalue_api, check_legal_documents, parse_utc, run_monitor
 
 class DataSourceMonitorTests(unittest.TestCase):
+    def test_sosovalue_missing_key_is_warning(self):
+        self.assertEqual(check_sosovalue_api(Mock(), "")["status"], "warning")
+    def test_sosovalue_valid_smoke_check(self):
+        session=Mock(); r=Mock(); r.raise_for_status.return_value=None; r.json.return_value={"code":0,"data":[]}; session.get.return_value=r
+        result=check_sosovalue_api(session,"secret")
+        self.assertEqual(result["status"],"healthy"); self.assertNotIn("secret",repr(result))
+    def test_legal_document_change_requires_review(self):
+        session=Mock(); r=Mock(); r.raise_for_status.return_value=None; r.content=b"changed terms"; r.status_code=200; r.headers={}; session.get.return_value=r
+        results,changes=check_legal_documents(session,[{"id":"terms","url":"https://example.com/terms"}],{"terms":{"sha256":"old"}})
+        self.assertEqual(results[0]["status"],"review_required"); self.assertEqual(len(changes),1)
+    def test_legal_document_first_hash_is_baseline(self):
+        session=Mock(); r=Mock(); r.raise_for_status.return_value=None; r.content=b"terms"; r.status_code=200; r.headers={}; session.get.return_value=r
+        results,changes=check_legal_documents(session,[{"id":"terms","url":"https://example.com/terms"}],{})
+        self.assertEqual(results[0]["status"],"healthy"); self.assertEqual(changes,[])
     def test_timestamp_requires_timezone(self):
         with self.assertRaises(ValueError): parse_utc("2026-12-29T00:00:00")
     def test_binance_valid_daily_kline(self):

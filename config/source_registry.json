@@ -52,21 +52,61 @@
       "provider": "SoSoValue",
       "data_product": "US spot BTC ETF summary/flows API",
       "purpose": "BTC ETF flows and fund data",
-      "operational_status": "inactive",
-      "rights_status": "redistribution_prohibited_unless_permission_granted",
+      "operational_status": "active",
+      "rights_status": "internal_use_only_no_redistribution",
       "allowed_use": [
-        "private_api_evaluation_subject_to_provider_terms"
+        "private_internal_research_subject_to_provider_terms",
+        "operational_health_monitoring",
+        "provider_terms_change_monitoring"
       ],
       "not_cleared_for": [
         "public_display",
         "redistribution",
-        "commercial_use"
+        "third_party_data_sharing",
+        "commercial_use",
+        "downstream_api_exposure"
       ],
       "attribution_required": true,
-      "license_or_terms": "Free API terms reviewed in project research state redistribution is prohibited",
-      "evidence_url": "https://sosovalue.com/developer/docs",
+      "license_or_terms": "Free API: non-commercial, no redistribution; attribution required. Operational activation is limited to private internal research and monitoring; public display/redistribution requires prior written permission.",
+      "evidence_url": "https://sosovalue.com/developer/legal",
       "reviewed_on": "2026-12-29",
-      "activation_gate": "Do not activate on public dashboard without written provider permission or access-controlled deployment."
+      "activation_gate": "Operational monitoring and private internal research only. Public display, redistribution, downstream API exposure, and commercial use remain blocked pending written provider permission and legal review.",
+      "legal_documents": [
+        {
+          "id": "sosovalue_api_terms",
+          "url": "https://sosovalue.com/developer/legal"
+        },
+        {
+          "id": "sosovalue_api_pricing",
+          "url": "https://sosovalue.com/developer/pricing"
+        },
+        {
+          "id": "sosovalue_api_docs",
+          "url": "https://sosovalue.com/developer/docs"
+        },
+        {
+          "id": "sosovalue_etf_api_reference",
+          "url": "https://sosovalue.com/developer/docs/reference/etf-summary-history"
+        }
+      ]
     }
-  ]
+  ],
+  "consumer_policy": {
+    "default_access": "deny",
+    "require_authentication": true,
+    "require_purpose_and_scope": true,
+    "require_attribution_when_provider_requires": true,
+    "prohibit_api_key_disclosure": true,
+    "prohibit_onward_redistribution_without_rights": true,
+    "prohibit_standalone_data_resale": true,
+    "require_rate_limits_and_audit_logs": true,
+    "require_revocation_and_suspension_controls": true,
+    "public_or_commercial_access_requires_written_provider_rights": true,
+    "status_model": [
+      "active",
+      "review_required",
+      "restricted",
+      "suspended"
+    ]
+  }
 }

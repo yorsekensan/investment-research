@@ -1,7 +1,7 @@
 """Scheduled BTC provider health checks. Operational health is not legal approval."""
 from __future__ import annotations
 from datetime import datetime, timedelta, timezone
-import json, os
+import json, os, hashlib
 from pathlib import Path
 from typing import Any
 import requests
@@ -12,6 +12,7 @@ STATE_PATH=ROOT/"data_source_health_state.json"
 BINANCE="https://data-api.binance.vision"
 COINMETRICS="https://community-api.coinmetrics.io/v4"
 TIMEOUT=15
+SOSOVALUE_BASE="https://openapi.sosovalue.com/openapi/v1"
 
 def utc_now(): return datetime.now(timezone.utc)
 def parse_utc(value):
@@ -65,6 +66,31 @@ def check_coinmetrics(session,now):
     if age>72: raise ValueError(f"Latest Coin Metrics observation stale ({age:.1f}h).")
     return {"status":"healthy","message":"Coin Metrics BTC daily AdrActCnt/HashRate endpoint/schema valid.","latest_observation_at":observed.isoformat(),"observation_age_hours":round(age,2)}
 
+def check_sosovalue_api(session, api_key):
+    if not api_key:
+        return {"status":"warning","message":"SOSOVALUE_API_KEY is not configured; authenticated API availability cannot be verified."}
+    r=session.get(f"{SOSOVALUE_BASE}/etfs/summary-history",headers={"x-soso-api-key":api_key},params={"symbol":"BTC","country_code":"US","limit":1},timeout=TIMEOUT)
+    r.raise_for_status(); payload=r.json()
+    if not isinstance(payload,dict) or payload.get("code")!=0 or not isinstance(payload.get("data"),list):
+        raise ValueError("SoSoValue API smoke check returned an invalid response envelope.")
+    return {"status":"healthy","message":"SoSoValue authenticated ETF summary-history endpoint and response envelope are valid."}
+
+def check_legal_documents(session, documents, previous_hashes):
+    results=[]; changes=[]
+    for doc in documents:
+        doc_id=doc["id"]; url=doc["url"]
+        try:
+            r=session.get(url,headers={"User-Agent":"BTC-Intelligence-Platform-Compliance-Monitor/1.0"},timeout=TIMEOUT); r.raise_for_status()
+            if not r.content: raise ValueError("Official document returned an empty body.")
+            digest=hashlib.sha256(r.content).hexdigest(); old=previous_hashes.get(doc_id,{})
+            changed=bool(old.get("sha256") and old["sha256"]!=digest)
+            item={"id":doc_id,"url":url,"status":"review_required" if changed else "healthy","sha256":digest,"checked_at":utc_now().isoformat(),"http_status":r.status_code,"content_type":r.headers.get("Content-Type","")}
+            if changed: changes.append({"document_id":doc_id,"url":url,"previous_sha256":old.get("sha256"),"current_sha256":digest})
+        except Exception as exc:
+            item={"id":doc_id,"url":url,"status":"warning","checked_at":utc_now().isoformat(),"message":f"{type(exc).__name__}: {exc}"}
+        results.append(item)
+    return results,changes
+
 def send_telegram(session,token,chat_id,message):
     r=session.post(f"https://api.telegram.org/bot{token}/sendMessage",json={"chat_id":chat_id,"text":message,"disable_web_page_preview":True},timeout=TIMEOUT); r.raise_for_status()
     if not isinstance(r.json(),dict) or r.json().get("ok") is not True: raise RuntimeError("Telegram did not confirm message delivery.")
@@ -84,7 +110,7 @@ def sync_issue(session,token,repo,source_id,provider,status,previous,detail):
 def run_monitor(session=None,now=None,registry_path=REGISTRY_PATH,state_path=STATE_PATH,env=None):
     client=session or requests.Session(); current=now or utc_now(); environment=env if env is not None else os.environ
     registry=load_json(registry_path,{}); previous_state=load_json(state_path,{"sources":{}}); previous=previous_state.get("sources",{})
-    checks={"binance_spot_btcusdt":lambda:check_binance(client,current),"coinmetrics_community_btc":lambda:check_coinmetrics(client,current)}
+    checks={"binance_spot_btcusdt":lambda:check_binance(client,current),"coinmetrics_community_btc":lambda:check_coinmetrics(client,current),"sosovalue_btc_etf":lambda:check_sosovalue_api(client,environment.get("SOSOVALUE_API_KEY","").strip())}
     sources={}; transitions=[]; reports=[]
     for source in registry.get("sources",[]):
         sid=source.get("id")
@@ -98,6 +124,9 @@ def run_monitor(session=None,now=None,registry_path=REGISTRY_PATH,state_path=STA
             transitions.append({"source_id":sid,"provider":source.get("provider",sid),"from":old.get("status","unknown"),"to":status,"message":result["message"]})
         sources[sid]=record
         reports.append({"source_id":sid,"provider":source.get("provider",sid),"status":status,"message":result["message"],"rights_status":source.get("rights_status","unknown")})
+    legal_source=next((x for x in registry.get("sources",[]) if x.get("id")=="sosovalue_btc_etf"),{})
+    legal_results,legal_changes=check_legal_documents(client,legal_source.get("legal_documents",[]),previous_state.get("legal_documents",{}))
+    legal_state={x["id"]:x for x in legal_results}
     tg_token=environment.get("TELEGRAM_TOKEN","").strip(); tg_chat=environment.get("TELEGRAM_CHAT_ID","").strip()
     gh_token=environment.get("GITHUB_TOKEN","").strip(); repo=environment.get("GITHUB_REPOSITORY","").strip()
     for event in transitions:
@@ -113,20 +142,32 @@ def run_monitor(session=None,now=None,registry_path=REGISTRY_PATH,state_path=STA
             except Exception as exc: event["telegram_error"]=f"{type(exc).__name__}: {exc}"
         else:
             event["telegram_notified"]=False; event["telegram_error"]="Telegram secrets not configured."
-    save_json(state_path,{"version":1,"updated_at":current.isoformat(),"sources":sources})
+    for change in legal_changes:
+        if tg_token and tg_chat:
+            try:
+                send_telegram(client,tg_token,tg_chat,f"PROVIDER TERMS CHANGE DETECTED\\nProvider: SoSoValue\\nDocument: {change['document_id']}\\nURL: {change['url']}\\nAction: HUMAN COMPLIANCE REVIEW REQUIRED. Public display/redistribution remains blocked.")
+                change["telegram_notified"]=True
+            except Exception as exc: change["telegram_error"]=f"{type(exc).__name__}: {exc}"
+        else: change["telegram_notified"]=False
+    save_json(state_path,{"version":1,"updated_at":current.isoformat(),"sources":sources,"legal_documents":legal_state})
     lines=["## BTC data-source health",f"Checked (UTC): {current.isoformat()}","","| Provider | Operational status | Rights status | Detail |","|---|---|---|---|"]
     for item in reports:
         detail=item["message"].replace("|","/")
         lines.append(f"| {item['provider']} | {item['status'].upper()} | {item['rights_status']} | {detail} |")
-    lines.extend(["","Operational health is not legal approval. Review config/source_registry.json before public display, redistribution, or commercial use."])
+    for item in legal_results:
+        lines.append(f"| SoSoValue legal doc: {item['id']} | {item['status'].upper()} | hash monitored | {item.get('url','')} |")
+    lines.extend(["","Operational health is not legal approval. A changed legal document requires human review; automated hashing does not interpret legal meaning.",
+    "SoSoValue is restricted to private internal research/monitoring. Public display, redistribution, downstream API exposure, and commercial use remain blocked pending written permission.",
+    "Review config/source_registry.json and docs/source_usage_policy.md before granting consumer access."])
     summary="\n".join(lines)+"\n"; summary_path=environment.get("GITHUB_STEP_SUMMARY")
     if summary_path:
         with open(summary_path,"a",encoding="utf-8") as f: f.write(summary)
-    return {"reports":reports,"transitions":transitions,"state":{"version":1,"updated_at":current.isoformat(),"sources":sources},"summary":summary,"has_critical":any(x["status"]=="critical" for x in reports)}
+    return {"reports":reports,"transitions":transitions,"state":{"version":1,"updated_at":current.isoformat(),"sources":sources,"legal_documents":legal_state},"legal_documents":legal_results,"legal_changes":legal_changes,"summary":summary,"has_critical":any(x["status"]=="critical" for x in reports)}
 
 def main():
     result=run_monitor()
     for item in result["reports"]: print(f"{item['provider']}: {item['status']} - {item['message']}")
     for event in result["transitions"]: print(f"TRANSITION: {event}")
+    for event in result.get("legal_changes",[]): print(f"LEGAL REVIEW REQUIRED: {event}")
     return 1 if result["has_critical"] else 0
 if __name__=="__main__": raise SystemExit(main())
