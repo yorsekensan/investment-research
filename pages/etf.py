@@ -94,9 +94,9 @@ else:
                     use_container_width=True,
                 )
 
-            if not snapshot.funds.empty:
+            if not snapshot.fund_assets.empty:
                 st.subheader("Current fund assets")
-                aum = snapshot.funds.dropna(subset=["net_assets_usd_m"]).copy()
+                aum = snapshot.fund_assets.dropna(subset=["net_assets_usd_m"]).copy()
                 if not aum.empty:
                     aum = aum.rename(columns={
                         "ticker": "ETF",
