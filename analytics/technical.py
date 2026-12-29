@@ -29,7 +29,7 @@ def _validate_candles(candles: pd.DataFrame, timeframe: str) -> pd.DataFrame:
         return candles.copy()
 
     data = candles.copy()
-    if data["is_closed"].isna().any() or not data["is_closed"].isin([True, False]).all():
+    if not data["is_closed"].map(lambda value: isinstance(value, (bool, np.bool_))).all():
         raise ValueError("is_closed must contain explicit boolean values.")
     data = data.loc[data["is_closed"]].copy()
     if data.empty:
