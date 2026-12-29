@@ -95,6 +95,26 @@ class CoinMetricsCommunityTests(unittest.TestCase):
         with self.assertRaises(CoinMetricsDataError):
             fetch_btc_network_metrics(session=duplicate)
 
+    def test_compares_mixed_timezone_inputs_as_utc(self):
+        session = self.make_session({
+            "data": [{"asset": "btc", "time": "2026-01-01T00:00:00Z",
+                      "AdrActCnt": "1", "HashRate": "1"}]
+        })
+        snapshot = fetch_btc_network_metrics(
+            start_time="2025-12-31T19:00:00-05:00",
+            end_time="2026-01-02T00:00:00Z",
+            session=session,
+        )
+        self.assertEqual(len(snapshot.data), 1)
+
+    def test_rejects_provider_omitting_requested_metric(self):
+        session = self.make_session({
+            "data": [{"asset": "btc", "time": "2026-01-01T00:00:00Z",
+                      "AdrActCnt": "1"}]
+        })
+        with self.assertRaises(CoinMetricsDataError):
+            fetch_btc_network_metrics(session=session)
+
     def test_rejects_non_numeric_values(self):
         session = self.make_session({
             "data": [{"asset": "btc", "time": "2026-01-01T00:00:00Z",

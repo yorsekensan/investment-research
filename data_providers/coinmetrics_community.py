@@ -83,6 +83,15 @@ def _request_json(
             return payload
         except CoinMetricsDataError:
             raise
+        except requests.HTTPError as exc:
+            status = exc.response.status_code if exc.response is not None else None
+            if status is not None and status < 500 and status != 429:
+                raise CoinMetricsDataError(
+                    f"Coin Metrics rejected the request with HTTP {status}."
+                ) from exc
+            last_error = exc
+            if attempt < 2:
+                time.sleep(attempt + 1)
         except (requests.RequestException, ValueError) as exc:
             last_error = exc
             if attempt < 2:
@@ -108,13 +117,22 @@ def fetch_btc_network_metrics(
     """
     if isinstance(metrics, (str, bytes)) or not metrics:
         raise ValueError("metrics must be a non-empty sequence of supported metric names.")
+    if not all(isinstance(metric, str) for metric in metrics):
+        raise ValueError("Every metric name must be a string.")
     requested = tuple(dict.fromkeys(metrics))
     unknown = sorted(set(requested).difference(SUPPORTED_BTC_METRICS))
     if unknown:
         raise ValueError(f"Unsupported or unverified community metrics: {unknown}")
     if not isinstance(limit, int) or isinstance(limit, bool) or not 1 <= limit <= 1000:
         raise ValueError("limit must be an integer from 1 to 1000.")
-    if start_time and end_time and pd.Timestamp(start_time) > pd.Timestamp(end_time):
+
+    start_utc = end_utc = None
+    try:
+        start_utc = pd.to_datetime(start_time, utc=True) if start_time else None
+        end_utc = pd.to_datetime(end_time, utc=True) if end_time else None
+    except (TypeError, ValueError) as exc:
+        raise ValueError("start_time and end_time must be valid UTC-compatible timestamps.") from exc
+    if start_utc is not None and end_utc is not None and start_utc > end_utc:
         raise ValueError("start_time must not be later than end_time.")
 
     params: dict[str, Any] = {
@@ -153,7 +171,11 @@ def fetch_btc_network_metrics(
 
         item: dict[str, Any] = {"time": timestamp}
         for metric in requested:
-            raw_value = row.get(metric)
+            if metric not in row:
+                raise CoinMetricsDataError(
+                    f"Provider omitted {metric}; it may be unsupported for this asset/frequency."
+                )
+            raw_value = row[metric]
             if raw_value is None:
                 item[metric] = np.nan
                 continue
