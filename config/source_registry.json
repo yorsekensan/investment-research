@@ -53,24 +53,26 @@
       "data_product": "US spot BTC ETF summary/flows API",
       "purpose": "BTC ETF flows and fund data",
       "operational_status": "active",
-      "rights_status": "internal_use_only_no_redistribution",
+      "rights_status": "operational_monitoring_only_data_use_pending_written_clarification",
       "allowed_use": [
-        "private_internal_research_subject_to_provider_terms",
-        "operational_health_monitoring",
-        "provider_terms_change_monitoring"
+        "provider_terms_change_monitoring",
+        "limited_api_availability_smoke_check_without_persisting_or_displaying_response_data"
       ],
       "not_cleared_for": [
         "public_display",
         "redistribution",
         "third_party_data_sharing",
         "commercial_use",
-        "downstream_api_exposure"
+        "downstream_api_exposure",
+        "bulk_collection_or_independent_database_creation",
+        "distribution_of_derived_data",
+        "use_in_a_product_or_service_similar_to_or_competitive_with_sosovalue"
       ],
       "attribution_required": true,
-      "license_or_terms": "Free API: non-commercial, no redistribution; attribution required. Operational activation is limited to private internal research and monitoring; public display/redistribution requires prior written permission.",
+      "license_or_terms": "Free plan: no commercial use or redistribution; attribution required. API Terms additionally prohibit third-party sharing of API/derived data, bulk collection for independent databases or redistribution, proxy/gateway access, and similar/substitute/competitive products without prior written consent. Because this BTC platform includes an ETF research module, do not activate/display ETF API data until SoSoValue confirms in writing that this private non-commercial use is permitted.",
       "evidence_url": "https://sosovalue.com/developer/legal",
       "reviewed_on": "2026-12-29",
-      "activation_gate": "Operational monitoring and private internal research only. Public display, redistribution, downstream API exposure, and commercial use remain blocked pending written provider permission and legal review.",
+      "activation_gate": "Only low-frequency API availability smoke checks (no response payload persistence/display) and public legal-document monitoring are enabled. ETF data ingestion, caching beyond transient request handling, dashboard display, exports, downstream access, and commercial/public use remain disabled pending written SoSoValue clarification and review.",
       "legal_documents": [
         {
           "id": "sosovalue_api_terms",
