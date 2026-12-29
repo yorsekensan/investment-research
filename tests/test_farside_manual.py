@@ -8,7 +8,7 @@ from data_providers.farside_manual import FarsideFormatError, parse_farside_csv
 class FarsideManualParserTests(unittest.TestCase):
     def test_parses_positive_negative_and_total(self):
         csv_text = (
-            "Date,IBIT,FBTC,GBTC,Total\n"
+            "Date,IBIT,FBTC,Total\n"
             "2024-01-11,100.5,(20.0),80.5\n"
         )
         rows = parse_farside_csv(csv_text, retrieved_at="2026-12-29T00:00:00Z")
