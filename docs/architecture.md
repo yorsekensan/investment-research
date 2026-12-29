@@ -13,6 +13,12 @@ Start with a modular monolith. The product is a personal BTC research platform; 
 5. **Research** — evidence synthesis, scenario framing, and explicit uncertainty.
 6. **Storage** — historical snapshots and metadata, introduced with a tested persistence strategy.
 
+## Technical engine contract
+
+The technical engine accepts normalized OHLCV candles for exactly one selected timeframe (1D, 1W, or 1M). Input must include UTC-normalizable open/close timestamps and an explicit boolean is_closed field. The engine filters out forming candles, validates OHLCV integrity and unique close timestamps, and calculates MA 50/200, seeded EMA 13/21, and Stochastic RSI 5,3,3. It does not fetch data, resample timeframes, or create signals.
+
+Insufficient history and mathematically undefined values remain null/NaN. The UI must not convert them to zero or silently substitute another timeframe.
+
 ## Data contract requirements
 
 Every observation should retain:
@@ -36,10 +42,4 @@ API keys belong in Streamlit secrets or GitHub Actions secrets, never in source 
 
 ## Quality gates
 
-A data integration is production-eligible only after:
-- schema and timestamp validation
-- unit and timezone tests
-- rate-limit and retry behaviour
-- stale-data handling
-- provider attribution and usage-rights review
-- documented refresh cadence and known limitations
+A data integration is production-eligible only after schema and timestamp validation, unit and timezone tests, rate-limit and retry behaviour, stale-data handling, provider attribution and usage-rights review, and documented refresh cadence.
