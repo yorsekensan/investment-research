@@ -1,20 +1,21 @@
 import streamlit as st
 
-# --- PAGE DEFINITIONS ---
-home_page = st.Page("pages/home.py", title="Command Center", icon="🏠", default=True)
-allocator_page = st.Page("pages/portofolio_allocator.py", title="Portfolio Allocator", icon="⚖️")
-backtest_page = st.Page("pages/backtest.py", title="Historical Backtest", icon="🔬")
-bbca_page = st.Page("pages/bbca_matrix.py", title="BBCA (Equities)", icon="🏦")
-btc_page = st.Page("pages/btc_macro.py", title="Bitcoin (High Beta)", icon="📈")
-gold_page = st.Page("pages/gold_macro.py", title="Gold (Safe Haven)", icon="🪙")
-adro_page = st.Page("pages/adro_matrix.py", title="ADRO (Cyclical)", icon="⛏️")
-pack_page = st.Page("pages/pack_matrix.py", title="PACK (Commodity)", icon="📦")
-foru_page = st.Page("pages/foru_matrix.py", title="FORU (Media/Corp Action)", icon="📰")
+st.set_page_config(
+    page_title="BTC Intelligence Platform",
+    page_icon="₿",
+    layout="wide",
+    initial_sidebar_state="expanded",
+)
 
-# --- UNIFIED NAVIGATION ---
-pg = st.navigation({
-    "Research Terminal": [home_page, allocator_page, backtest_page],
-    "Asset Matrices": [bbca_page, btc_page, gold_page, adro_page, pack_page, foru_page]
+home = st.Page("pages/home.py", title="Overview", icon="🏠", default=True)
+technical = st.Page("pages/technical.py", title="Technical", icon="📈")
+etf = st.Page("pages/etf.py", title="ETF Flows", icon="🏦")
+onchain = st.Page("pages/onchain.py", title="On-chain", icon="⛓️")
+mining = st.Page("pages/mining.py", title="Mining", icon="⚒️")
+macro = st.Page("pages/macro.py", title="Macro & Liquidity", icon="🌐")
+research = st.Page("pages/research.py", title="Research Notes", icon="🧠")
+
+navigation = st.navigation({
+    "BTC Intelligence": [home, technical, etf, onchain, mining, macro, research],
 })
-
-pg.run()
+navigation.run()
