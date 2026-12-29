@@ -16,7 +16,7 @@ st.markdown(
 )
 
 api_key = st.secrets.get("CRYPTOETF_API_KEY", "") or os.getenv("CRYPTOETF_API_KEY", "")
-private_ack = (
+private_ack = str(
     st.secrets.get("CRYPTOETF_PRIVATE_USE_ACK", "") or
     os.getenv("CRYPTOETF_PRIVATE_USE_ACK", "")
 ).lower() == "true"
