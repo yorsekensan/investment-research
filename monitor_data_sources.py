@@ -115,7 +115,9 @@ def run_monitor(session=None,now=None,registry_path=REGISTRY_PATH,state_path=STA
             event["telegram_notified"]=False; event["telegram_error"]="Telegram secrets not configured."
     save_json(state_path,{"version":1,"updated_at":current.isoformat(),"sources":sources})
     lines=["## BTC data-source health",f"Checked (UTC): {current.isoformat()}","","| Provider | Operational status | Rights status | Detail |","|---|---|---|---|"]
-    for item in reports: lines.append(f"| {item['provider']} | {item['status'].upper()} | {item['rights_status']} | {item['message'].replace('|','\\|')} |")
+    for item in reports:
+        detail=item["message"].replace("|","/")
+        lines.append(f"| {item['provider']} | {item['status'].upper()} | {item['rights_status']} | {detail} |")
     lines.extend(["","Operational health is not legal approval. Review config/source_registry.json before public display, redistribution, or commercial use."])
     summary="\n".join(lines)+"\n"; summary_path=environment.get("GITHUB_STEP_SUMMARY")
     if summary_path:
