@@ -5,6 +5,7 @@ import plotly.express as px
 import streamlit as st
 
 from data_providers.cryptoetf import CryptoETFDataError, fetch_btc_etf_flows
+from data_providers.github_app import GitHubAppAuthError, create_installation_token
 from data_providers.cryptoetf_archive import (
     CryptoETFArchiveError,
     fetch_private_cryptoetf_archive,
@@ -25,9 +26,14 @@ private_ack = str(
     st.secrets.get("CRYPTOETF_PRIVATE_USE_ACK", "") or
     os.getenv("CRYPTOETF_PRIVATE_USE_ACK", "")
 ).lower() == "true"
-github_token = (
-    st.secrets.get("BTC_ARCHIVE_GITHUB_TOKEN", "") or
-    os.getenv("BTC_ARCHIVE_GITHUB_TOKEN", "")
+github_app_id = st.secrets.get("GITHUB_APP_ID", "") or os.getenv("GITHUB_APP_ID", "")
+github_installation_id = (
+    st.secrets.get("GITHUB_APP_INSTALLATION_ID", "") or
+    os.getenv("GITHUB_APP_INSTALLATION_ID", "")
+)
+github_app_private_key = (
+    st.secrets.get("GITHUB_APP_PRIVATE_KEY", "") or
+    os.getenv("GITHUB_APP_PRIVATE_KEY", "")
 )
 
 if not api_key:
@@ -47,6 +53,10 @@ else:
     def load_cryptoetf_snapshot(key: str):
         return fetch_btc_etf_flows(key)
 
+    @st.cache_data(ttl=3000, show_spinner=False)
+    def load_github_app_token(app_id: str, installation_id: str, private_key: str):
+        return create_installation_token(app_id, installation_id, private_key)
+
     @st.cache_data(ttl=3600, show_spinner=False)
     def load_private_archive(token: str):
         return fetch_private_cryptoetf_archive(token)
@@ -58,18 +68,21 @@ else:
         aum_history = None
         archive_error = None
 
-        if github_token:
+        if github_app_id and github_installation_id and github_app_private_key:
             try:
-                archive = load_private_archive(github_token)
+                installation_token = load_github_app_token(
+                    str(github_app_id), str(github_installation_id), str(github_app_private_key)
+                )
+                archive = load_private_archive(installation_token)
                 snapshot, aum_history = merge_archive_with_live(snapshot, archive)
                 archive_loaded = True
-            except CryptoETFArchiveError as exc:
+            except (GitHubAppAuthError, CryptoETFArchiveError) as exc:
                 archive_error = str(exc)
         else:
             st.info(
-                "Historical archive is not connected yet. Add "
-                "BTC_ARCHIVE_GITHUB_TOKEN to Streamlit Secrets to load data "
-                "from the private btc-intelligence-data repository. The live "
+                "Historical archive is not connected yet. Configure GITHUB_APP_ID, "
+                "GITHUB_APP_INSTALLATION_ID, and GITHUB_APP_PRIVATE_KEY in Streamlit "
+                "Secrets to enable automatic GitHub App authentication. The live "
                 "CryptoETF API view remains limited to its rolling 30-day window."
             )
 
