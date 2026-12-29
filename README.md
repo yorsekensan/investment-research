@@ -3,69 +3,55 @@
 > **Bicara berdasarkan data, fakta, dan angka.**  
 > *No hype. No unsupported assumptions. No misleading signals.*
 
-A personal Bitcoin research platform. The initial product scope is Bitcoin only. It is designed to combine market structure, technical analysis, institutional demand, on-chain valuation, mining economics, holder behaviour, and macro liquidity into a transparent research workflow.
+A personal Bitcoin research platform focused on transparent market, technical, institutional, on-chain, mining and macro research.
 
 ## Product principles
-
-1. **Evidence before interpretation.** Raw observations, calculated indicators, interpretations, and hypotheses must remain distinguishable.
-2. **Traceable data.** Every displayed observation should carry its source, timestamp, unit, and relevant methodology.
-3. **No fabricated completeness.** Missing, unsupported, delayed, or stale data is labelled accordingly. No synthetic values or inferred live readings.
-4. **Context over simplistic signals.** Thresholds require historical or methodological justification. Not every metric has a universal bullish/bearish cutoff.
-5. **Free-first.** Prefer public/free sources. No paid API, trial, or auto-upgrade dependency is permitted without explicit approval.
-6. **Reproducible calculations.** Indicator parameters and calculation definitions belong in version-controlled configuration and documentation.
+1. Evidence before interpretation: raw observations, calculations, interpretations and hypotheses remain distinct.
+2. Traceable data: every observation carries source, timestamp, unit and methodology.
+3. No fabricated completeness: missing, unsupported, delayed or stale data is labelled.
+4. Context over simplistic signals: thresholds require historical or methodological justification.
+5. Free-first: no paid API, trial or auto-upgrade without explicit approval.
+6. Reproducible calculations: parameters and methodology are version-controlled.
 
 ## Research modules
-
-| Module | Intended coverage | Initial status |
+| Module | Coverage | Status |
 |---|---|---|
 | Technical | MA 50/200, EMA 13/21, Stochastic RSI 5,3,3 | Live market-data integration |
-| ETF flows | Daily net flows, cumulative flows, AUM, holdings, price/flow context | Source evaluation |
-| On-chain / network | Daily active addresses and mean hash rate; valuation/holder metrics evaluated separately | Initial community data integration |
+| ETF flows | US spot BTC ETF daily net flows, cumulative flow, net assets, traded value | SoSoValue integration; free API key required |
+| On-chain/network | Daily active addresses and mean hash rate | Initial Community integration |
 | Mining | Hashrate, difficulty, hashprice, miner revenue, Puell Multiple | Source evaluation |
-| Holder & exchange | Exchange reserves/netflows, LTH/STH, accumulation and distribution | Source evaluation |
-| Macro & liquidity | DXY, yields, Fed/liquidity series, equity risk context | Source evaluation |
-| Research | Evidence-led synthesis, scenarios, uncertainty, and source log | Framework |
+| Holder/exchange | Exchange reserves/netflows, LTH/STH | Source evaluation |
+| Macro/liquidity | DXY, yields, Fed/liquidity series | Source evaluation |
+| Research | Evidence-led synthesis and scenarios | Framework |
 
-A module is not considered live merely because its page exists. Each metric must pass source, licensing, freshness, and validation checks first.
+A page is not considered live until its source, licensing, freshness and validation pass.
 
 ## Architecture
-
-The application starts as a **modular monolith**:
-- Streamlit presentation layer
-- Provider adapters for external data
-- Validation and canonical data contracts
-- Indicator/research modules
-- Local analytical storage where persistence is appropriate
-
-No microservices, paid infrastructure, or unnecessary backend framework at this stage. Scheduled ingestion and notifications are later milestones, not assumed capabilities of the current app.
+Modular monolith: Streamlit presentation, provider adapters, validation contracts, analytics, research and storage. No unnecessary microservices or paid infrastructure.
 
 ## Local development
-
-```bash
+\`\`\`bash
 python -m venv .venv
-source .venv/bin/activate   # Windows: .venv\\Scripts\\activate
+source .venv/bin/activate
 pip install -r requirements.txt
 streamlit run app.py
-```
-
-The current foundation intentionally contains no hard-coded market readings and requires no API secrets to start.
+\`\`\`
+The app starts without API secrets. ETF flow retrieval requires a free SoSoValue API key in Streamlit secrets or SOSOVALUE_API_KEY environment variable.
 
 ## Documentation
-
-- [Architecture](docs/architecture.md)
-- [Data sources and access policy](docs/data_sources.md)
-- [Indicator methodology standard](docs/indicator_methodology.md)
-- [Indicator configuration](config/indicators.yaml)
-- [On-chain network metrics](docs/onchain_network_metrics.md)
+- Architecture: docs/architecture.md
+- Data sources: docs/data_sources.md
+- Indicator methodology: docs/indicator_methodology.md
+- Indicator config: config/indicators.yaml
+- On-chain network metrics: docs/onchain_network_metrics.md
+- ETF flows: docs/etf_flows.md
 
 ## Roadmap
-
-1. Establish application and data contracts.
-2. Implement and test the technical indicator engine.
-3. Integrate and validate free market/ETF/macro sources.
-4. Add on-chain and mining metrics only where free access and usage rights are defensible.
-5. Build historical storage, scheduled refresh, alerts, and mobile delivery after the data foundation is reliable.
+1. Application and data contracts.
+2. Technical indicator engine.
+3. Free market, ETF and macro integrations.
+4. On-chain and mining metrics with verified access/rights.
+5. Durable history, scheduled refresh, alerts and mobile delivery.
 
 ## Disclaimer
-
-This is a personal research and educational tool, not investment advice or an execution system. Indicators can fail, providers can revise data, and historical relationships do not guarantee future outcomes.
+Personal research and education only, not investment advice or execution. Indicators can fail, providers can revise data, and historical relationships do not guarantee future outcomes.
