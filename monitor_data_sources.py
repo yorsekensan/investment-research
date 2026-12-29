@@ -179,7 +179,7 @@ def run_monitor(session=None,now=None,registry_path=REGISTRY_PATH,state_path=STA
     for item in legal_results:
         lines.append(f"| SoSoValue legal doc: {item['id']} | {item['status'].upper()} | hash monitored | {item.get('url','')} |")
     lines.extend(["","Operational health is not legal approval. A changed legal document requires human review; automated hashing does not interpret legal meaning.",
-    "SoSoValue is restricted to private internal research/monitoring. Public display, redistribution, downstream API exposure, and commercial use remain blocked pending written permission.",
+    "SoSoValue is limited to provider-terms monitoring and low-frequency API availability smoke checks without response-data persistence or display. ETF data use remains blocked pending written clarification.",
     "Review config/source_registry.json and docs/source_usage_policy.md before granting consumer access."])
     summary="\n".join(lines)+"\n"; summary_path=environment.get("GITHUB_STEP_SUMMARY")
     if summary_path:
