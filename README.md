@@ -18,9 +18,9 @@ A personal Bitcoin research platform. The initial product scope is Bitcoin only.
 
 | Module | Intended coverage | Initial status |
 |---|---|---|
-| Technical | MA 50/200, EMA 13/21, Stochastic RSI 5,3,3; additional indicators evaluated separately | Framework |
+| Technical | MA 50/200, EMA 13/21, Stochastic RSI 5,3,3 | Live market-data integration |
 | ETF flows | Daily net flows, cumulative flows, AUM, holdings, price/flow context | Source evaluation |
-| On-chain | MVRV, MVRV Z-Score, Realized Price, NUPL, SOPR/aSOPR | Source/rights evaluation |
+| On-chain / network | Daily active addresses and mean hash rate; valuation/holder metrics evaluated separately | Initial community data integration |
 | Mining | Hashrate, difficulty, hashprice, miner revenue, Puell Multiple | Source evaluation |
 | Holder & exchange | Exchange reserves/netflows, LTH/STH, accumulation and distribution | Source evaluation |
 | Macro & liquidity | DXY, yields, Fed/liquidity series, equity risk context | Source evaluation |
@@ -56,6 +56,7 @@ The current foundation intentionally contains no hard-coded market readings and 
 - [Data sources and access policy](docs/data_sources.md)
 - [Indicator methodology standard](docs/indicator_methodology.md)
 - [Indicator configuration](config/indicators.yaml)
+- [On-chain network metrics](docs/onchain_network_metrics.md)
 
 ## Roadmap
 
