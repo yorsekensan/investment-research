@@ -1,4 +1,5 @@
 import unittest
+import pandas as pd
 from datetime import date, datetime, timezone
 from unittest.mock import Mock
 
@@ -46,12 +47,13 @@ class CryptoETFAdapterTests(unittest.TestCase):
         snapshot = fetch_btc_etf_flows("test-key", session=session)
         self.assertEqual(snapshot.flows.iloc[0]["total_net_flow_usd_m"], -10.5)
         self.assertEqual(snapshot.flows.iloc[1]["total_net_flow_usd_m"], 0)
-        self.assertEqual(snapshot.funds.iloc[1]["net_flow_usd_m"], None)
+        self.assertTrue(pd.isna(snapshot.funds.iloc[1]["net_flow_usd_m"]))
         self.assertEqual(snapshot.total_net_assets_usd_m, 12345.6)
         self.assertEqual(snapshot.assets_as_of, date(2026, 12, 24))
         self.assertEqual(snapshot.history_window_days, 30)
         self.assertEqual(snapshot.provider_updated_at, datetime(2026, 12, 29, 4, 47, 15, tzinfo=timezone.utc))
         self.assertEqual(session.get.call_count, 2)
+        self.assertIn("asset=btc", session.get.call_args_list[1].args[0])
         self.assertEqual(session.get.call_args_list[0].kwargs["headers"]["Authorization"], "Bearer test-key")
 
     def test_rejects_missing_key(self):
@@ -79,8 +81,8 @@ class CryptoETFAdapterTests(unittest.TestCase):
             ]}],
         }, {"assets": [], "funds": []})
         snapshot = fetch_btc_etf_flows("key", session=session)
-        self.assertIsNone(snapshot.flows.iloc[0]["total_net_flow_usd_m"])
-        self.assertIsNone(snapshot.funds.iloc[0]["net_flow_usd_m"])
+        self.assertTrue(pd.isna(snapshot.flows.iloc[0]["total_net_flow_usd_m"]))
+        self.assertTrue(pd.isna(snapshot.funds.iloc[0]["net_flow_usd_m"]))
 
     def test_rejects_non_finite_values(self):
         session = self.session({
