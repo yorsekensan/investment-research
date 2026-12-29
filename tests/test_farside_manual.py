@@ -9,7 +9,7 @@ class FarsideManualParserTests(unittest.TestCase):
     def test_parses_positive_negative_and_total(self):
         csv_text = (
             "Date,IBIT,FBTC,GBTC,Total\n"
-            "Jan 11, 2024,100.5,(20.0),80.5\n"
+            "2024-01-11,100.5,(20.0),80.5\n"
         )
         rows = parse_farside_csv(csv_text, retrieved_at="2026-12-29T00:00:00Z")
         by_fund = {row.fund: row for row in rows}
