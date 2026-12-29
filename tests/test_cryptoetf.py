@@ -47,7 +47,8 @@ class CryptoETFAdapterTests(unittest.TestCase):
         snapshot = fetch_btc_etf_flows("test-key", session=session)
         self.assertEqual(snapshot.flows.iloc[0]["total_net_flow_usd_m"], -10.5)
         self.assertEqual(snapshot.flows.iloc[1]["total_net_flow_usd_m"], 0)
-        self.assertTrue(pd.isna(snapshot.funds.iloc[1]["net_flow_usd_m"]))
+        fbtc_flow = snapshot.funds.loc[snapshot.funds["ticker"] == "FBTC", "net_flow_usd_m"].iloc[0]
+        self.assertTrue(pd.isna(fbtc_flow))
         self.assertEqual(snapshot.total_net_assets_usd_m, 12345.6)
         self.assertEqual(snapshot.fund_assets.iloc[0]["ticker"], "IBIT")
         self.assertEqual(snapshot.fund_assets.iloc[0]["net_assets_usd_m"], 10000.0)
