@@ -29,6 +29,7 @@ class CryptoETFDataError(RuntimeError):
 class CryptoETFFlowSnapshot:
     flows: pd.DataFrame
     funds: pd.DataFrame
+    fund_assets: pd.DataFrame
     total_net_assets_usd_m: float | None
     assets_as_of: date | None
     provider_updated_at: datetime | None
@@ -189,6 +190,7 @@ def fetch_btc_etf_flows(
     return CryptoETFFlowSnapshot(
         flows=flows,
         funds=fund_flows,
+        fund_assets=pd.DataFrame(current_funds),
         total_net_assets_usd_m=total_assets,
         assets_as_of=assets_as_of,
         provider_updated_at=_provider_datetime(flow_payload.get("updatedAt")),
