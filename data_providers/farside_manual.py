@@ -70,13 +70,14 @@ def parse_farside_csv(csv_text: str, retrieved_at: Optional[str] = None) -> list
         raw_date = (row.get(date_column) or "").strip()
         if not raw_date:
             continue
-        try:
-            reporting_date = datetime.strptime(raw_date, "%b %d, %Y").date()
-        except ValueError:
+        for date_format in ("%b %d, %Y", "%d %b %Y", "%Y-%m-%d"):
             try:
-                reporting_date = datetime.strptime(raw_date, "%Y-%m-%d").date()
-            except ValueError as exc:
-                raise FarsideFormatError(f"invalid date on CSV line {line_no}: {raw_date!r}") from exc
+                reporting_date = datetime.strptime(raw_date, date_format).date()
+                break
+            except ValueError:
+                continue
+        else:
+            raise FarsideFormatError(f"invalid date on CSV line {line_no}: {raw_date!r}")
         for column in available:
             amount, status = _parse_flow(row.get(column) or "")
             observations.append(EtfFlowObservation(
