@@ -20,7 +20,6 @@ selected_timeframe = st.selectbox(
 
 interval_descriptions = {
     "1D": "1 day per candle",
-    "3D": "3 days per candle",
     "1W": "1 week per candle",
     "1M": "1 calendar month per candle",
 }
