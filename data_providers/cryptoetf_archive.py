@@ -280,16 +280,26 @@ def merge_archive_with_live(live_snapshot, archive: CryptoETFArchiveSnapshot):
 
     aum_history = archive.aum_history.copy()
     if live_snapshot.total_net_assets_usd_m is not None and live_snapshot.assets_as_of is not None:
-        live_aum = pd.DataFrame([{
-            "date": live_snapshot.assets_as_of,
-            "total_net_assets_usd_m": live_snapshot.total_net_assets_usd_m,
-            "coins_held": None,
-            "supply_share_pct": None,
-            "retrieved_at": live_snapshot.retrieved_at,
-            "provider_updated_at": live_snapshot.provider_updated_at,
-        }])
-        aum_history = pd.concat([aum_history, live_aum], ignore_index=True)
-        aum_history = aum_history.drop_duplicates(subset=["date"], keep="last")
+        matching = (
+            aum_history["date"] == live_snapshot.assets_as_of
+            if not aum_history.empty else pd.Series(dtype=bool)
+        )
+        if not aum_history.empty and matching.any():
+            # Refresh aggregate AUM metadata without discarding archived BTC/supply fields.
+            index = aum_history.index[matching][0]
+            aum_history.loc[index, "total_net_assets_usd_m"] = live_snapshot.total_net_assets_usd_m
+            aum_history.loc[index, "retrieved_at"] = live_snapshot.retrieved_at
+            aum_history.loc[index, "provider_updated_at"] = live_snapshot.provider_updated_at
+        else:
+            live_aum = pd.DataFrame([{
+                "date": live_snapshot.assets_as_of,
+                "total_net_assets_usd_m": live_snapshot.total_net_assets_usd_m,
+                "coins_held": None,
+                "supply_share_pct": None,
+                "retrieved_at": live_snapshot.retrieved_at,
+                "provider_updated_at": live_snapshot.provider_updated_at,
+            }])
+            aum_history = pd.concat([aum_history, live_aum], ignore_index=True)
         aum_history = aum_history.sort_values("date").reset_index(drop=True)
 
     return replace(
