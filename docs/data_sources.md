@@ -10,6 +10,7 @@ Never commit API keys. When a quota is exhausted, stop or defer requests and dis
 
 | Domain | Candidate | Intended use | Known limitation / validation task |
 |---|---|---|---|
+| Market OHLCV | Binance Spot public market data | BTCUSDT candles at 1D, 1W, 1M | Public market-data-only endpoint requires no API key; max 1,000 candles/request. Current API Market Data Terms grant a non-commercial CC BY-NC-SA 4.0 licence; derivatives redistributed from the data must retain that licence. |
 | On-chain/network | Coin Metrics Community API | Selected public network metrics | Community subset is limited versus paid products; verify each metric, history, license, and endpoint availability before use. |
 | ETF | SoSoValue API | Spot BTC ETF flow and fund data | Free API plan has quota and limited historical API coverage; verify exact endpoint, latest-row nulls, and terms. Collect daily snapshots to build history prospectively. |
 | ETF cross-check | Farside Investors public table | Manual reconciliation | Public table warns automated data may contain errors; do not make brittle scraping the sole production source. |

@@ -19,6 +19,12 @@ The technical engine accepts normalized OHLCV candles for exactly one selected t
 
 Insufficient history and mathematically undefined values remain null/NaN. The UI must not convert them to zero or silently substitute another timeframe.
 
+## Initial market-data integration
+
+The initial BTC spot adapter uses Binance's public market-data-only REST endpoint for BTCUSDT candles. Provider parsing and UTC/candle-close normalization remain outside the analytics engine. The UI calls the adapter through a short-lived cache and displays provider, symbol, quote currency, volume unit, retrieval time, and provider server time. This is an exchange-specific market view, not a global USD composite.
+
+See [Market Data Pipeline](market_data_pipeline.md) for endpoint, interval mapping, history, and reliability policy.
+
 ## Data contract requirements
 
 Every observation should retain:

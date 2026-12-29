@@ -1,9 +1,20 @@
-import streamlit as st
-import yaml
 from pathlib import Path
 
+import pandas as pd
+import plotly.graph_objects as go
+import streamlit as st
+import yaml
+from plotly.subplots import make_subplots
+
+from analytics.technical import calculate_indicators
+from data_providers.binance_spot import MarketDataError, fetch_btc_ohlcv
+
+
 st.title("Technical Analysis")
-st.caption("Higher-timeframe Bitcoin research. Indicator lengths are counted in completed candles (bars), not fixed calendar days.")
+st.caption(
+    "Higher-timeframe Bitcoin research. Indicator lengths are counted in completed candles (bars), "
+    "not fixed calendar days."
+)
 
 config_path = Path(__file__).resolve().parents[1] / "config" / "indicators.yaml"
 with config_path.open("r", encoding="utf-8") as f:
@@ -25,17 +36,127 @@ interval_descriptions = {
 }
 st.caption(f"Selected: **{selected_timeframe}** · {interval_descriptions[selected_timeframe]}")
 
-st.info("The indicator calculation engine and unit tests are included. CI validation is pending, and a live BTC market-data provider is not connected yet, so no chart values or market interpretations are displayed.")
+@st.cache_data(ttl=300, show_spinner=False)
+def load_market_snapshot(timeframe: str):
+    return fetch_btc_ohlcv(timeframe=timeframe, limit=1000)
 
-with st.expander("Calculation engine status and rules"):
+
+try:
+    with st.spinner("Fetching BTC spot candles and validating the latest data..."):
+        snapshot = load_market_snapshot(selected_timeframe)
+        indicators = calculate_indicators(snapshot.candles, selected_timeframe)
+
+    closed = indicators.loc[indicators["is_closed"]].copy()
+    if closed.empty:
+        st.warning("No completed candles are currently available from the provider.")
+        st.stop()
+
+    latest = closed.iloc[-1]
+    st.caption(
+        f"Source: **{snapshot.source}** · Symbol: **{snapshot.symbol}** · "
+        f"Price: **USDT per BTC** · Volume: **BTC**"
+    )
+    st.caption(
+        f"Retrieved: {snapshot.retrieved_at:%Y-%m-%d %H:%M:%S UTC} · "
+        f"Provider server time: {snapshot.provider_server_time:%Y-%m-%d %H:%M:%S UTC} · "
+        f"Latest completed candle close: {latest['close_time']:%Y-%m-%d %H:%M UTC}"
+    )
     st.markdown(
-        "- Only completed candles are accepted; forming candles are filtered out.\n"
-        "- OHLCV values, timestamps, and duplicate candle closes are validated.\n"
-        "- MA 50/200 use arithmetic averages; EMA 13/21 use an SMA seed and recursive EMA.\n"
-        "- Stochastic RSI uses Wilder RSI(5), stochastic lookback 5, and 3/3 simple smoothing.\n"
-        "- Insufficient history and undefined Stochastic RSI values remain unavailable."
+        "Data source: Binance Spot BTCUSDT market data · Non-commercial research under "
+        "[CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) · "
+        "[Binance API Market Data Terms](https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/357e770240217327e18cb0709bffb5012253c00efaa7b52eb96add4d2fdb99c9.pdf)."
     )
 
+    def display_value(value, suffix=""):
+        if pd.isna(value):
+            return "Unavailable"
+        return f"{value:,.2f}{suffix}"
+
+    c1, c2, c3, c4 = st.columns(4)
+    c1.metric("BTC Close", display_value(latest["close"], " USDT"))
+    c2.metric("MA 50", display_value(latest["ma_50"], " USDT"))
+    c3.metric("MA 200", display_value(latest["ma_200"], " USDT"))
+    c4.metric("Stoch RSI %K", display_value(latest["stoch_rsi_k"]))
+
+    figure = make_subplots(
+        rows=2,
+        cols=1,
+        shared_xaxes=True,
+        vertical_spacing=0.08,
+        row_heights=[0.72, 0.28],
+        subplot_titles=("BTCUSDT · Completed candles and moving averages", "Stochastic RSI 5,3,3"),
+    )
+    figure.add_trace(
+        go.Candlestick(
+            x=closed["close_time"],
+            open=closed["open"],
+            high=closed["high"],
+            low=closed["low"],
+            close=closed["close"],
+            name="BTCUSDT",
+        ),
+        row=1,
+        col=1,
+    )
+    for column, label in (
+        ("ma_50", "MA 50"),
+        ("ma_200", "MA 200"),
+        ("ema_13", "EMA 13"),
+        ("ema_21", "EMA 21"),
+    ):
+        figure.add_trace(
+            go.Scatter(x=closed["close_time"], y=closed[column], mode="lines", name=label),
+            row=1,
+            col=1,
+        )
+    figure.add_trace(
+        go.Scatter(x=closed["close_time"], y=closed["stoch_rsi_k"], mode="lines", name="%K"),
+        row=2,
+        col=1,
+    )
+    figure.add_trace(
+        go.Scatter(x=closed["close_time"], y=closed["stoch_rsi_d"], mode="lines", name="%D"),
+        row=2,
+        col=1,
+    )
+    figure.add_hrect(y0=0, y1=20, fillcolor="rgba(100,100,100,0.10)", line_width=0, row=2, col=1)
+    figure.add_hrect(y0=80, y1=100, fillcolor="rgba(100,100,100,0.10)", line_width=0, row=2, col=1)
+    figure.update_yaxes(title_text="USDT per BTC", row=1, col=1)
+    figure.update_yaxes(title_text="0–100", range=[0, 100], row=2, col=1)
+    figure.update_layout(
+        height=760,
+        xaxis_rangeslider_visible=False,
+        legend_orientation="h",
+        legend_y=1.02,
+        margin=dict(l=20, r=20, t=70, b=20),
+    )
+    st.plotly_chart(figure, use_container_width=True)
+
+    st.caption(
+        "Only completed candles are included in indicator calculations. The current forming candle, "
+        "if present in the provider response, is excluded. Shaded Stoch RSI zones (0–20 / 80–100) "
+        "are conventional context zones, not standalone reversal signals."
+    )
+
+    with st.expander("Indicator methodology and data limitations"):
+        st.markdown(
+            "- **MA 50/200:** arithmetic average of completed closing prices.\n"
+            "- **EMA 13/21:** seeded with the first N-bar arithmetic average, then recursively smoothed.\n"
+            "- **Stochastic RSI 5,3,3:** Wilder RSI(5), stochastic lookback 5, %K SMA(3), %D SMA(3).\n"
+            "- Missing warm-up history and undefined Stochastic RSI remain unavailable; no zero-fill or forward-fill.\n"
+            "- Source is Binance Spot BTCUSDT, not a consolidated USD market index. USDT may differ slightly from USD.\n"
+            "- The adapter retrieves up to 1,000 candles. MA 200 on monthly candles needs 200 completed months."
+        )
+    with st.expander("Latest completed candle data"):
+        st.dataframe(closed.tail(20), use_container_width=True, hide_index=True)
+
+except MarketDataError as exc:
+    st.error(f"BTC market data is currently unavailable: {exc}")
+    st.info("No substitute values are displayed. Try refreshing later; the source and calculation rules remain documented.")
+except (ValueError, KeyError) as exc:
+    st.error(f"Unable to render technical data safely: {exc}")
+
+st.divider()
 for group in config.get("groups", []):
     st.subheader(group["name"])
     for indicator in group.get("indicators", []):
