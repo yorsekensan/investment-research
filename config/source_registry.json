@@ -91,6 +91,32 @@
           "url": "https://sosovalue.com/developer/docs/reference/etf-summary-history"
         }
       ]
+    },
+    {
+      "id": "farside_btc_etf",
+      "provider": "Farside Investors",
+      "data_product": "US spot BTC ETF daily issuer-level and aggregate net flows",
+      "purpose": "Independent ETF flow cross-check and manual CSV parsing",
+      "operational_status": "restricted",
+      "rights_status": "unclear_no_explicit_public_data_license_or_automated_access_permission_found",
+      "allowed_use": [
+        "manual_review_of_publicly_visible_table",
+        "local_parsing_of_operator_supplied_file_only_when_operator_confirms_right_to_use"
+      ],
+      "not_cleared_for": [
+        "automated_scraping",
+        "scheduled_collection",
+        "persistent_storage",
+        "dashboard_display",
+        "redistribution",
+        "commercial_use",
+        "downstream_api_exposure"
+      ],
+      "attribution_required": true,
+      "license_or_terms": "Public table is visible, but no explicit public licence/API permission for automated extraction, storage, dashboard display, or redistribution has been established. Public visibility is not treated as permission.",
+      "evidence_url": "https://farside.co.uk/bitcoin-etf-flow-all-data/",
+      "reviewed_on": "2026-12-29",
+      "activation_gate": "No automated fetch, scraping, scheduled ingestion, persistence, or dashboard display until written permission or clear applicable terms are documented. Manual CSV parser is isolated and performs no network access."
     }
   ],
   "consumer_policy": {
