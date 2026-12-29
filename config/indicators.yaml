@@ -1,7 +1,7 @@
 # Higher-timeframe research chart intervals. Indicator lengths are measured in bars.
 timeframes:
   default: "1D"
-  options: ["1D", "3D", "1W", "1M"]
+  options: ["1D", "1W", "1M"]
   candle_close_policy: "completed_candles_only"
   note: "The selected interval changes the duration represented by each indicator period."
 
