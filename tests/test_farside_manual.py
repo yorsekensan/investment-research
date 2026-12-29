@@ -18,6 +18,14 @@ class FarsideManualParserTests(unittest.TestCase):
         self.assertEqual(by_fund["Total"].net_flow_usd_m, Decimal("80.5"))
         self.assertEqual(by_fund["Total"].reporting_date, date(2024, 1, 11))
 
+    def test_current_tbit_and_legacy_arkb_headers_are_supported(self):
+        rows = parse_farside_csv(
+            "Date,TBIT,ARKB,Total\n2026-12-15,1.2,-,1.2\n"
+        )
+        by_fund = {row.fund: row for row in rows}
+        self.assertEqual(by_fund["TBIT"].net_flow_usd_m, Decimal("1.2"))
+        self.assertIsNone(by_fund["ARKB"].net_flow_usd_m)
+
     def test_dash_is_null_not_zero(self):
         rows = parse_farside_csv("Date,IBIT,Total\n2026-12-28,-,0\n")
         by_fund = {row.fund: row for row in rows}
