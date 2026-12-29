@@ -36,9 +36,10 @@ def check_binance(session,now):
     r=session.get(f"{BINANCE}/api/v3/klines",params={"symbol":"BTCUSDT","interval":"1d","limit":2,"timeZone":"0"},timeout=TIMEOUT); r.raise_for_status()
     rows=r.json()
     if not isinstance(rows,list) or not rows: raise ValueError("No Binance daily BTCUSDT klines.")
-    row=rows[-1]
-    if not isinstance(row,list) or len(row)<12: raise ValueError("Binance kline schema invalid.")
-    if not isinstance(row[0],int) or not isinstance(row[6],int): raise ValueError("Binance candle timestamps invalid.")
+    closed_rows=[row for row in rows if isinstance(row,list) and len(row)>=12 and isinstance(row[6],int) and row[6]<server_ms]
+    if not closed_rows: raise ValueError("Binance returned no completed daily candle.")
+    row=closed_rows[-1]
+    if not isinstance(row[0],int): raise ValueError("Binance candle timestamps invalid.")
     close=float(row[4]); volume=float(row[5])
     if close<=0 or volume<0: raise ValueError("Binance candle values outside valid bounds.")
     observed=datetime.fromtimestamp(row[6]/1000,tz=timezone.utc)
@@ -55,9 +56,9 @@ def check_coinmetrics(session,now):
     if not isinstance(row,dict) or str(row.get("asset","btc")).lower()!="btc": raise ValueError("Coin Metrics asset/schema invalid.")
     for metric in ("AdrActCnt","HashRate"):
         if metric not in row: raise ValueError(f"Coin Metrics omitted {metric}.")
-        if row[metric] is not None:
-            value=float(row[metric])
-            if value<0 or value==float("inf") or value!=value: raise ValueError(f"Invalid Coin Metrics {metric}.")
+        if row[metric] is None: raise ValueError(f"Coin Metrics latest observation has null {metric}.")
+        value=float(row[metric])
+        if value<0 or value==float("inf") or value!=value: raise ValueError(f"Invalid Coin Metrics {metric}.")
     observed=parse_utc(str(row.get("time","")))
     if observed>now+timedelta(minutes=5): raise ValueError("Coin Metrics observation is in the future.")
     age=(now-observed).total_seconds()/3600
