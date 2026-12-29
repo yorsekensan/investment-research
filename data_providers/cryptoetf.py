@@ -17,7 +17,7 @@ import requests
 BASE_URL = "https://api.cryptoetf.today/v1"
 SOURCE_NAME = "CryptoETF API"
 FLOW_PATH = "/flows/btc/funds"
-FUNDS_PATH = "/funds"
+FUNDS_PATH = "/funds?asset=btc"
 TIMEOUT_SECONDS = 15
 
 
@@ -171,7 +171,7 @@ def fetch_btc_etf_flows(
     current_funds = []
     seen_tickers = set()
     for row in fund_directory:
-        if not isinstance(row, dict) or row.get("asset") != "bitcoin":
+        if not isinstance(row, dict) or row.get("asset") not in (None, "bitcoin", "btc", "BTC"):
             continue
         ticker = row.get("ticker")
         if not isinstance(ticker, str) or not ticker.strip() or ticker in seen_tickers:
