@@ -25,6 +25,12 @@ The initial BTC spot adapter uses Binance's public market-data-only REST endpoin
 
 See [Market Data Pipeline](market_data_pipeline.md) for endpoint, interval mapping, history, and reliability policy.
 
+## Initial on-chain/network integration
+
+The Coin Metrics Community adapter retrieves only BTC daily AdrActCnt and HashRate, after checking that both metrics are Community-accessible at daily frequency. The adapter validates asset, timestamps, numeric values, nulls, and duplicate observations; it records retrieval time separately from the latest observation time. It does not expose paid-only valuation or holder metrics.
+
+See [On-chain Network Metrics](onchain_network_metrics.md) for definitions, coverage, and limitations.
+
 ## Data contract requirements
 
 Every observation should retain:
