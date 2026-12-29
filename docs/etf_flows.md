@@ -12,7 +12,7 @@ The integration retrieves aggregated daily US spot Bitcoin ETF observations: tot
 - Free-plan ETF API history is rolling one month. A 300-row request limit does not extend the one-month ETF history allowance.
 - Free plan is non-commercial and does not permit redistribution; attribution to SoSoValue is required.
 
-Configure SOSOVALUE_API_KEY in Streamlit secrets or runtime environment. The app remains usable without a key and displays an inactive state. Never commit keys.
+Configure SOSOVALUE_API_KEY in Streamlit secrets or runtime environment. The app remains usable without a key and displays an inactive state. Never commit keys. Because the free plan prohibits redistribution, do not activate this feed on a publicly accessible dashboard unless SoSoValue confirms that the intended display is permitted or access is restricted.
 
 ## T+1 settlement
 Flows settle T+1. The newest row can exist before flow and asset fields settle, so those fields may be null. The adapter preserves nulls as NaN. Headline flow values use only rows with non-null total_net_inflow. Null is not zero and must not be interpolated or treated as confirmed flow.
