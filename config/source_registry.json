@@ -55,8 +55,7 @@
       "operational_status": "monitoring_only",
       "rights_status": "operational_monitoring_only_data_use_pending_written_clarification",
       "allowed_use": [
-        "provider_terms_change_monitoring",
-        "limited_api_availability_smoke_check_without_persisting_or_displaying_response_data"
+        "provider_terms_change_monitoring"
       ],
       "not_cleared_for": [
         "public_display",

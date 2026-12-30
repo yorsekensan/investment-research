@@ -26,7 +26,7 @@ This policy governs every person, application, or organization consuming platfor
 The current Free plan explicitly disallows commercial use and redistribution and requires attribution. The API Terms additionally prohibit sharing API data or derived data with third parties, bulk collection/storage to create independent databases or for redistribution, proxy/gateway access, and developing products or services similar to, substituting for, or competing with SoSoValue without prior written consent.
 
 Because this BTC Intelligence Platform includes an ETF research module, the scope of the similarity/competition restriction is not clear enough to declare the ETF data integration permitted. Therefore:
-- Only a low-frequency API availability smoke check is enabled; it validates the response schema but does not persist or display provider data.
+- No SoSoValue API availability smoke check is run; only public legal-document monitoring remains.
 - Public legal-document monitoring is enabled.
 - ETF data ingestion for research, dashboard display, caching/history collection, exports, webhooks, downstream APIs, third-party sharing, and commercial use remain disabled pending written SoSoValue clarification.
 - Do not configure the API key in a public app runtime or enable the ETF data adapter until written confirmation is received.

@@ -12,7 +12,6 @@ STATE_PATH=ROOT/"data_source_health_state.json"
 BINANCE="https://data-api.binance.vision"
 COINMETRICS="https://community-api.coinmetrics.io/v4"
 TIMEOUT=15
-SOSOVALUE_BASE="https://openapi.sosovalue.com/openapi/v1"
 
 def utc_now(): return datetime.now(timezone.utc)
 def parse_utc(value):
@@ -66,19 +65,6 @@ def check_coinmetrics(session,now):
     if age>72: raise ValueError(f"Latest Coin Metrics observation stale ({age:.1f}h).")
     return {"status":"healthy","message":"Coin Metrics BTC daily AdrActCnt/HashRate endpoint/schema valid.","latest_observation_at":observed.isoformat(),"observation_age_hours":round(age,2)}
 
-def check_sosovalue_api(session, api_key):
-    if not api_key:
-        return {"status":"warning","message":"SOSOVALUE_API_KEY is not configured; authenticated API availability cannot be verified."}
-    r=session.get(f"{SOSOVALUE_BASE}/etfs/summary-history",headers={"x-soso-api-key":api_key},params={"symbol":"BTC","country_code":"US","limit":1},timeout=TIMEOUT)
-    r.raise_for_status(); payload=r.json()
-    rows=payload.get("data") if isinstance(payload,dict) else None
-    if not isinstance(payload,dict) or payload.get("code")!=0 or not isinstance(rows,list) or not rows:
-        raise ValueError("SoSoValue API smoke check returned an invalid or empty response envelope.")
-    required=("date","total_net_inflow","total_value_traded","total_net_assets","cum_net_inflow")
-    if not isinstance(rows[0],dict) or any(key not in rows[0] or rows[0][key] is None for key in required):
-        raise ValueError("SoSoValue ETF summary-history row is missing required fields.")
-    return {"status":"healthy","message":"SoSoValue authenticated ETF summary-history endpoint and response schema are valid."}
-
 def check_legal_documents(session, documents, previous_hashes):
     results=[]; changes=[]
     for doc in documents:
@@ -117,7 +103,7 @@ def sync_issue(session,token,repo,source_id,provider,status,previous,detail):
 def run_monitor(session=None,now=None,registry_path=REGISTRY_PATH,state_path=STATE_PATH,env=None):
     client=session or requests.Session(); current=now or utc_now(); environment=env if env is not None else os.environ
     registry=load_json(registry_path,{}); previous_state=load_json(state_path,{"sources":{}}); previous=previous_state.get("sources",{})
-    checks={"binance_spot_btcusdt":lambda:check_binance(client,current),"coinmetrics_community_btc":lambda:check_coinmetrics(client,current),"sosovalue_btc_etf":lambda:check_sosovalue_api(client,environment.get("SOSOVALUE_API_KEY","").strip())}
+    checks={"binance_spot_btcusdt":lambda:check_binance(client,current),"coinmetrics_community_btc":lambda:check_coinmetrics(client,current)}
     sources={}; transitions=[]; reports=[]
     for source in registry.get("sources",[]):
         sid=source.get("id")
@@ -179,7 +165,7 @@ def run_monitor(session=None,now=None,registry_path=REGISTRY_PATH,state_path=STA
     for item in legal_results:
         lines.append(f"| SoSoValue legal doc: {item['id']} | {item['status'].upper()} | hash monitored | {item.get('url','')} |")
     lines.extend(["","Operational health is not legal approval. A changed legal document requires human review; automated hashing does not interpret legal meaning.",
-    "SoSoValue is limited to provider-terms monitoring and low-frequency API availability smoke checks without response-data persistence or display. ETF data use remains blocked pending written clarification.",
+    "SoSoValue is not an active data provider. Only public legal-document change monitoring remains; no API availability smoke check or ETF data ingestion is run. ETF data use remains blocked pending written clarification.",
     "Review config/source_registry.json and docs/source_usage_policy.md before granting consumer access."])
     summary="\n".join(lines)+"\n"; summary_path=environment.get("GITHUB_STEP_SUMMARY")
     if summary_path:
