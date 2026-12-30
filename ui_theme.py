@@ -125,7 +125,38 @@ def apply_terminal_theme() -> None:
     [data-testid="stMetricLabel"] p { color: var(--btc-muted); font-size: .72rem; letter-spacing: .045em; }
     [data-testid="stMetricValue"] { color: var(--btc-text); font-size: clamp(1.08rem, 1.8vw, 1.5rem); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
     [data-testid="stMetricDelta"] { font-size: .78rem; }
-    [data-testid="stAlert"] { border-radius: 9px; }
+    [data-testid="stAlert"] { border-radius: 9px; border: 1px solid var(--btc-line); }
+    [data-testid="stMain"] { background: var(--btc-bg); }
+    [data-testid="stMainBlockContainer"] { padding-top: 1.7rem; }
+    [data-testid="stVerticalBlock"] > [data-testid="stElementContainer"] { min-width: 0; }
+    [data-testid="stPlotlyChart"] iframe { border-radius: 11px; }
+    [data-testid="stDataFrame"] { background: var(--btc-panel); }
+    .stButton > button, .stDownloadButton > button {
+      border: 1px solid var(--btc-line); border-radius: 8px; min-height: 2.55rem;
+      font-weight: 650; transition: background .15s ease, border-color .15s ease;
+    }
+    .stButton > button:hover, .stDownloadButton > button:hover {
+      border-color: var(--btc-accent); color: var(--btc-accent);
+    }
+    [data-testid="stPageLink"] a {
+      border: 1px solid var(--btc-line); border-radius: 8px; background: var(--btc-panel);
+      min-height: 2.45rem; font-weight: 650; transition: border-color .15s ease, background .15s ease;
+    }
+    [data-testid="stPageLink"] a:hover { border-color: var(--btc-accent); background: var(--btc-accent-soft); }
+    [data-testid="stRadio"] [role="radiogroup"] { gap: .35rem; }
+    [data-testid="stRadio"] label {
+      border: 1px solid var(--btc-line); border-radius: 7px; padding: .35rem .65rem;
+      background: var(--btc-panel); margin: 0;
+    }
+    [data-testid="stRadio"] label:has(input:checked) {
+      border-color: var(--btc-accent); background: var(--btc-accent-soft);
+    }
+    [data-testid="stSelectbox"] label, [data-testid="stRadio"] > label {
+      color: var(--btc-muted); font-size: .76rem; font-weight: 700;
+    }
+    [data-testid="stExpander"] summary:hover { color: var(--btc-accent); }
+    hr { border-color: var(--btc-line); opacity: .8; }
+    
     [data-testid="stExpander"] { background: var(--btc-panel); border: 1px solid var(--btc-line); border-radius: 9px; }
     [data-testid="stExpander"] summary { min-height: 2.8rem; }
     [data-testid="stDataFrame"], [data-testid="stTable"] { max-width: 100%; border: 1px solid var(--btc-line); border-radius: 9px; overflow: hidden; }
