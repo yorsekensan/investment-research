@@ -22,17 +22,15 @@ This policy governs every person, application, or organization consuming platfor
 - Keep audit logs without secrets or unnecessary personal data.
 - Suspend access when rights change, credentials are compromised, or use exceeds scope.
 
-## SoSoValue restriction
-The current Free plan explicitly disallows commercial use and redistribution and requires attribution. The API Terms additionally prohibit sharing API data or derived data with third parties, bulk collection/storage to create independent databases or for redistribution, proxy/gateway access, and developing products or services similar to, substituting for, or competing with SoSoValue without prior written consent.
+## SoSoValue status (not an active data provider)
+SoSoValue is **not used by the application to fetch, cache, archive, or display ETF data**. Its only remaining role is public legal-document change monitoring. No SoSoValue API key is required by the active ETF page, and no SoSoValue API smoke check is run.
 
-Because this BTC Intelligence Platform includes an ETF research module, the scope of the similarity/competition restriction is not clear enough to declare the ETF data integration permitted. Therefore:
-- No SoSoValue API availability smoke check is run; only public legal-document monitoring remains.
-- Public legal-document monitoring is enabled.
-- ETF data ingestion for research, dashboard display, caching/history collection, exports, webhooks, downstream APIs, third-party sharing, and commercial use remain disabled pending written SoSoValue clarification.
-- Do not configure the API key in a public app runtime or enable the ETF data adapter until written confirmation is received.
-- If written permission is not obtained, keep the ETF module disabled and use a separately licensed alternative source.
+The prior API integration was not selected because the scope of its restrictions on data sharing, bulk collection, and competing/similar services was not sufficiently clear for this research platform. Do not reactivate it without written clarification and a fresh source-rights review.
 
-Attribution does not grant redistribution or commercial rights. Derived data is not assumed unrestricted. Any permitted future use must document the exact audience, purpose, storage/cache duration, fields, display location, derivative calculations, and commercial model.
+## Active ETF data provider: CryptoETF.today
+The ETF page currently uses the separate CryptoETF.today API, not SoSoValue. Its Free-plan use is limited to personal, private, non-commercial research with required attribution. It must not be publicly displayed, redistributed, resold, sublicensed, or exposed as a downstream feed/API under that plan. The application-level gate requires both `CRYPTOETF_PRIVATE_USE_ACK=true` and `CRYPTOETF_PRIVATE_APP_ACCESS_CONFIRMED=true`. The latter is an operator attestation that Streamlit sharing/access settings restrict the app to approved users; it is not an automatic technical verification.
+
+The private GitHub archive is a separate storage component, not a separate data licence. Retention or use of archived observations remains subject to CryptoETF's applicable terms. Public or commercial display requires an eligible plan and explicit rights. Keep the gate closed if private access or permitted use cannot be verified.
 
 ## Consumer approval record
 Record consumer identity, purpose, fields, audience, storage/cache behaviour, redistribution, commercial status, attribution, rate limits, retention, owner, approval evidence, and review/expiry date.
