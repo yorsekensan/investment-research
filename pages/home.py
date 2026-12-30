@@ -12,7 +12,7 @@ from data_providers.freshness import format_observation_age
 st.markdown(
     """
     <div class="btc-hero">
-      <div class="btc-eyebrow">Bitcoin research workspace / 01</div>
+      <div class="btc-eyebrow">BITCOIN MARKET INTELLIGENCE / LIVE RESEARCH TERMINAL</div>
       <h1>BTC Intelligence Terminal</h1>
       <div class="btc-hero-copy">
         A structured view of Bitcoin market behaviour, institutional demand,
@@ -71,7 +71,7 @@ except MarketDataError as exc:
     st.warning(f"BTC daily snapshot unavailable: {exc}")
     st.caption("No substitute or stale value is presented as live data.")
 
-st.markdown('<div class="btc-section-label">Research coverage / module status</div>', unsafe_allow_html=True)
+st.markdown('<div class="btc-section-label">TERMINAL MODULES</div>', unsafe_allow_html=True)
 
 modules = [
     ("Technical", "READY", "ready", "MA 50/200 · EMA 13/21 · Stochastic RSI 5,3,3. Completed-candle calculations from BTC spot market data."),
