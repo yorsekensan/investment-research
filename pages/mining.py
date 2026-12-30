@@ -20,6 +20,9 @@ def load_hashrate_snapshot():
     return fetch_btc_network_metrics(metrics=("HashRate",), limit=730)
 
 
+if st.button("Refresh mining data", key="refresh_mining_data"):
+    st.cache_data.clear()
+
 try:
     with st.spinner("Fetching verified daily BTC hashrate observations..."):
         snapshot = load_hashrate_snapshot()
@@ -89,6 +92,7 @@ try:
         st.dataframe(valid.tail(30), use_container_width=True, hide_index=True)
 except CoinMetricsDataError as exc:
     st.error(f"BTC mining data is currently unavailable: {exc}")
-    st.info("No substitute or paid-tier data is displayed. Try again later; source and methodology remain documented.")
+    st.info("The adapter is configured for Coin Metrics Community BTC HashRate (daily). No substitute or paid-tier data is displayed. Use Refresh mining data to retry after a transient provider error.")
+    st.caption("If the error persists, the exact provider response above is the diagnostic needed to distinguish outage, coverage or schema changes.")
 except (ValueError, KeyError, TypeError) as exc:
     st.error(f"Unable to render mining data safely: {exc}")
