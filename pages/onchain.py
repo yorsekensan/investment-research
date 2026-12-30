@@ -52,9 +52,9 @@ try:
             title="Daily active addresses",
             labels={"time": "Observation date (UTC)", "AdrActCnt": "Addresses/day"},
         )
-        fig.update_layout(height=430, margin=dict(l=20, r=20, t=60, b=20))
-        st.plotly_chart(fig, use_container_width=True)
-    with st.expander("Metric definition and interpretation", expanded=True):
+        fig.update_layout(height=360, margin=dict(l=12, r=12, t=52, b=16), autosize=True)
+        st.plotly_chart(fig, use_container_width=True, config={"responsive": True, "displayModeBar": False})
+    with st.expander("Metric definition and interpretation", expanded=False):
         st.markdown(
             f"**Active Addresses (AdrActCnt)**\n\n{SUPPORTED_BTC_METRICS['AdrActCnt']['description']}\n\n"
             "- What it measures: daily network address activity, not unique users, wallets, or investor demand.\n"
@@ -65,7 +65,7 @@ try:
         "Hash rate is presented separately under Mining. MVRV, Realized Price, NUPL, SOPR, "
         "exchange reserves and holder cohorts remain unavailable until free access and usage rights are independently confirmed."
     )
-    with st.expander("Latest daily observations"):
+    with st.expander("Latest daily observations", expanded=False):
         st.dataframe(valid.tail(30), use_container_width=True, hide_index=True)
 except CoinMetricsDataError as exc:
     st.error(f"BTC on-chain data is currently unavailable: {exc}")

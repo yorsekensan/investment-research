@@ -57,10 +57,10 @@ try:
             title="Estimated Bitcoin network hashrate",
             labels={"time": "Observation date (UTC)", "HashRate_EH_s": "Mean hashrate (EH/s)"},
         )
-        fig.update_layout(height=430, margin=dict(l=20, r=20, t=60, b=20))
-        st.plotly_chart(fig, use_container_width=True)
+        fig.update_layout(height=360, margin=dict(l=12, r=12, t=52, b=16), autosize=True)
+        st.plotly_chart(fig, use_container_width=True, config={"responsive": True, "displayModeBar": False})
 
-    with st.expander("Metric definition and interpretation", expanded=True):
+    with st.expander("Metric definition and interpretation", expanded=False):
         st.markdown(
             f"**Mean Hash Rate (HashRate)**\n\n{SUPPORTED_BTC_METRICS['HashRate']['description']}\n\n"
             "- What it measures: an estimate of the network's average computational work rate over the daily interval. It is not a direct reading from every miner's hardware.\n"
@@ -85,7 +85,7 @@ try:
             "- Mempool.space documents public hashrate and difficulty-adjustment endpoints, but its REST documentation warns about rate limits and does not itself grant a clear data-retention/reuse licence. We are not archiving those responses without explicit permission.\n"
             "- Blockchain.com exposes historical difficulty data, but its API terms restrict copying, storage and caching except within the agreement's permitted use. It is not selected as an archival source."
         )
-    with st.expander("Latest daily observations"):
+    with st.expander("Latest daily observations", expanded=False):
         st.dataframe(valid.tail(30), use_container_width=True, hide_index=True)
 except CoinMetricsDataError as exc:
     st.error(f"BTC mining data is currently unavailable: {exc}")
