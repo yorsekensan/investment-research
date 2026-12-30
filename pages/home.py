@@ -26,8 +26,8 @@ st.markdown('<div class="btc-section-label">Research coverage / module status</d
 modules = [
     ("Technical", "READY", "ready", "MA 50/200 · EMA 13/21 · Stochastic RSI 5,3,3. Completed-candle calculations from BTC spot market data."),
     ("ETF flows", "INTEGRATED", "ready", "Provider flow observations and private historical archive. Coverage and archive availability remain explicit."),
-    ("On-chain", "INITIAL DATA", "build", "Community network series are integrated. Valuation and holder metrics require separate source validation."),
-    ("Mining", "IN DEVELOPMENT", "build", "Difficulty, hashrate and adjustment context. Economics metrics require defensible inputs and methodology."),
+    ("On-chain", "INITIAL DATA", "build", "Daily active-address observations from Coin Metrics Community. Valuation and holder metrics remain gated by source validation."),
+    ("Mining", "HASHRATE INTEGRATED", "ready", "Daily estimated network hashrate is available. Difficulty history and miner-economics metrics remain unavailable pending source and rights validation."),
     ("Macro & liquidity", "SOURCE REVIEW", "build", "Macro series and update cadence are being assessed before any regime interpretation."),
     ("Research notes", "FRAMEWORK", "build", "Evidence log, scenario framing and uncertainty. No unsupported composite score."),
 ]
