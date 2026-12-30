@@ -34,14 +34,23 @@ selected_timeframe = st.radio(
     help="Choose Daily, Weekly or Monthly candles. Indicator lengths are counted in completed candles.",
 )
 timeframe_labels = {"1D": "Daily", "1W": "Weekly", "1M": "Monthly"}
-st.caption(f"Viewing **{timeframe_labels[selected_timeframe]}** candles · Select a button above to change timeframe.")
+st.caption(f"Viewing **{timeframe_labels[selected_timeframe]}** candles.")
 
-interval_descriptions = {
-    "1D": "1 day per candle",
-    "1W": "1 week per candle",
-    "1M": "1 calendar month per candle",
+history_options = {
+    "1D": {"3M": 90, "6M": 180, "1Y": 365, "ALL": None},
+    "1W": {"6M": 26, "1Y": 52, "2Y": 104, "ALL": None},
+    "1M": {"1Y": 12, "3Y": 36, "5Y": 60, "ALL": None},
 }
-st.caption(f"Selected: **{selected_timeframe}** · {interval_descriptions[selected_timeframe]}")
+st.markdown("**Visible chart history**")
+selected_history = st.radio(
+    "Visible chart history",
+    options=list(history_options[selected_timeframe]),
+    index=1,
+    horizontal=True,
+    label_visibility="collapsed",
+    key=f"technical_history_{selected_timeframe}",
+    help="This changes only the chart window. Indicators are still calculated using all available completed candles.",
+)
 
 @st.cache_data(ttl=300, show_spinner=False)
 def load_market_snapshot(timeframe: str):
@@ -59,6 +68,8 @@ try:
         st.stop()
 
     latest = closed.iloc[-1]
+    visible_count = history_options[selected_timeframe][selected_history]
+    chart_data = closed.tail(visible_count).copy() if visible_count else closed.copy()
     st.caption(
         f"Source: **{snapshot.source}** · Symbol: **{snapshot.symbol}** · "
         f"Price: **USDT per BTC** · Volume: **BTC**"
@@ -95,11 +106,11 @@ try:
     )
     figure.add_trace(
         go.Candlestick(
-            x=closed["close_time"],
-            open=closed["open"],
-            high=closed["high"],
-            low=closed["low"],
-            close=closed["close"],
+            x=chart_data["close_time"],
+            open=chart_data["open"],
+            high=chart_data["high"],
+            low=chart_data["low"],
+            close=chart_data["close"],
             name="BTCUSDT",
         ),
         row=1,
@@ -112,17 +123,17 @@ try:
         ("ema_21", "EMA 21"),
     ):
         figure.add_trace(
-            go.Scatter(x=closed["close_time"], y=closed[column], mode="lines", name=label),
+            go.Scatter(x=chart_data["close_time"], y=chart_data[column], mode="lines", name=label),
             row=1,
             col=1,
         )
     figure.add_trace(
-        go.Scatter(x=closed["close_time"], y=closed["stoch_rsi_k"], mode="lines", name="%K"),
+        go.Scatter(x=chart_data["close_time"], y=chart_data["stoch_rsi_k"], mode="lines", name="%K"),
         row=2,
         col=1,
     )
     figure.add_trace(
-        go.Scatter(x=closed["close_time"], y=closed["stoch_rsi_d"], mode="lines", name="%D"),
+        go.Scatter(x=chart_data["close_time"], y=chart_data["stoch_rsi_d"], mode="lines", name="%D"),
         row=2,
         col=1,
     )
@@ -139,6 +150,10 @@ try:
         autosize=True,
     )
     st.plotly_chart(figure, use_container_width=True, config={"responsive": True, "displayModeBar": False})
+    st.caption(
+        f"Chart window: **{selected_history}** · {len(chart_data):,} completed candles shown. "
+        "The selected window affects display only; all available completed candles are used for indicator calculations."
+    )
 
     st.caption(
         "Only completed candles are included in indicator calculations. The current forming candle, "
