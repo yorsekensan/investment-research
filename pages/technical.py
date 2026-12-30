@@ -124,13 +124,14 @@ try:
     figure.update_yaxes(title_text="USDT per BTC", row=1, col=1)
     figure.update_yaxes(title_text="0–100", range=[0, 100], row=2, col=1)
     figure.update_layout(
-        height=760,
+        height=590,
         xaxis_rangeslider_visible=False,
         legend_orientation="h",
         legend_y=1.02,
-        margin=dict(l=20, r=20, t=70, b=20),
+        margin=dict(l=12, r=12, t=58, b=16),
+        autosize=True,
     )
-    st.plotly_chart(figure, use_container_width=True)
+    st.plotly_chart(figure, use_container_width=True, config={"responsive": True, "displayModeBar": False})
 
     st.caption(
         "Only completed candles are included in indicator calculations. The current forming candle, "
@@ -138,7 +139,7 @@ try:
         "are conventional context zones, not standalone reversal signals."
     )
 
-    with st.expander("Indicator methodology and data limitations"):
+    with st.expander("Indicator methodology and data limitations", expanded=False):
         st.markdown(
             "- **MA 50/200:** arithmetic average of completed closing prices.\n"
             "- **EMA 13/21:** seeded with the first N-bar arithmetic average, then recursively smoothed.\n"
@@ -147,7 +148,7 @@ try:
             "- Source is Binance Spot BTCUSDT, not a consolidated USD market index. USDT may differ slightly from USD.\n"
             "- The adapter retrieves up to 1,000 candles. MA 200 on monthly candles needs 200 completed months."
         )
-    with st.expander("Latest completed candle data"):
+    with st.expander("Latest completed candle data", expanded=False):
         st.dataframe(closed.tail(20), use_container_width=True, hide_index=True)
 
 except MarketDataError as exc:
