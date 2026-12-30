@@ -1,9 +1,23 @@
 """Shared responsive visual system for the BTC Intelligence Terminal."""
 import streamlit as st
+import plotly.io as pio
 
 
 def apply_terminal_theme() -> None:
     """Apply a compact, consistent research-terminal theme."""
+    terminal_template = pio.templates["plotly_dark"]
+    terminal_template.layout.update(
+        paper_bgcolor="#0b1119",
+        plot_bgcolor="#111b28",
+        font=dict(color="#dce5ef", family="Arial, sans-serif", size=12),
+        title=dict(font=dict(color="#e8eef5", size=15)),
+        xaxis=dict(gridcolor="#263648", zerolinecolor="#34485d", linecolor="#34485d"),
+        yaxis=dict(gridcolor="#263648", zerolinecolor="#34485d", linecolor="#34485d"),
+        legend=dict(bgcolor="rgba(0,0,0,0)", font=dict(color="#c3cfdb")),
+        margin=dict(l=36, r=18, t=52, b=34),
+    )
+    pio.templates["btc_terminal"] = terminal_template
+    pio.templates.default = "btc_terminal"
     st.markdown(
         """
         <style>
