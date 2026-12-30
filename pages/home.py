@@ -75,11 +75,11 @@ st.markdown('<div class="btc-section-label">Research coverage / module status</d
 
 modules = [
     ("Technical", "READY", "ready", "MA 50/200 · EMA 13/21 · Stochastic RSI 5,3,3. Completed-candle calculations from BTC spot market data."),
-    ("ETF flows", "INTEGRATED", "ready", "Provider flow observations and private historical archive. Coverage and archive availability remain explicit."),
-    ("On-chain", "INITIAL DATA", "build", "Daily active-address observations from Coin Metrics Community. Valuation and holder metrics remain gated by source validation."),
-    ("Mining", "HASHRATE INTEGRATED", "ready", "Daily estimated network hashrate is available. Difficulty history and miner-economics metrics remain unavailable pending source and rights validation."),
-    ("Macro & liquidity", "SOURCE REVIEW", "build", "Macro series and update cadence are being assessed before any regime interpretation."),
-    ("Research notes", "FRAMEWORK", "build", "Evidence log, scenario framing and uncertainty. No unsupported composite score."),
+    ("ETF flows", "ACCESS GATED", "build", "CryptoETF live flow and private archive are ready in code, but data stays disabled until private app access and permitted use are confirmed."),
+    ("On-chain", "CONNECTED", "ready", "Daily active-address observations from Coin Metrics Community. Address counts are not counts of unique people."),
+    ("Mining", "RETRY / DIAGNOSTICS", "build", "Coin Metrics daily HashRate is integrated. Refresh and inspect the provider error if observations are unavailable."),
+    ("Macro & liquidity", "FRED CONFIG REQUIRED", "build", "Separate Fed balance-sheet, reserve, Treasury-yield and broad-dollar series. Requires FRED API key and private-use gate."),
+    ("Research notes", "EXPORT READY", "ready", "Structured evidence notes can be composed and downloaded as Markdown; session drafts are not stored server-side."),
 ]
 
 cols = st.columns(3, gap="medium")
