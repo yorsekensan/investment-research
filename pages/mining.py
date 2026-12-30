@@ -17,7 +17,7 @@ st.caption("Network hash rate, protocol difficulty and miner economics — with 
 
 @st.cache_data(ttl=21600, show_spinner=False)
 def load_hashrate_snapshot():
-    return fetch_btc_network_metrics(metrics=("HashRate",), limit=730)
+    return fetch_btc_network_metrics(metrics=("HashRate",), limit=365)
 
 
 if st.button("Refresh mining data", key="refresh_mining_data"):
