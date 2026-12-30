@@ -209,10 +209,31 @@ def apply_terminal_theme() -> None:
             font-size: .68rem;
             letter-spacing: .04em;
         }
+        /* Keep research charts and dense data usable on narrow screens. */
+        [data-testid="stPlotlyChart"] { width: 100%; min-width: 0; }
+        [data-testid="stDataFrame"] { max-width: 100%; }
+        [data-testid="stMetric"] { min-width: 0; }
+        [data-testid="stMetricValue"] { overflow-wrap: anywhere; }
+        [data-testid="stExpander"] summary { min-height: 2.75rem; }
+        button, [role="tab"] { touch-action: manipulation; }
         @media (max-width: 700px) {
-            .block-container { padding-top: 1.2rem; padding-left: 1rem; padding-right: 1rem; }
-            .btc-hero { padding: 1.1rem; }
-            .btc-module { min-height: 0; }
+            .block-container {
+                padding-top: .9rem;
+                padding-left: .75rem;
+                padding-right: .75rem;
+                padding-bottom: 2rem;
+            }
+            .btc-hero { padding: 1rem; margin-bottom: .8rem; }
+            .btc-hero h1 { font-size: 1.55rem; }
+            .btc-hero-copy { font-size: .86rem; line-height: 1.5; }
+            .btc-chip-row { gap: .35rem; margin-top: .8rem; }
+            .btc-chip { font-size: .58rem; padding: .22rem .4rem; }
+            .btc-module { min-height: 0; padding: .85rem; }
+            .btc-rule { min-height: 0; }
+            [data-testid="stMetric"] { padding: .65rem .7rem; }
+            [data-testid="stMetricLabel"] p { font-size: .66rem; }
+            [data-testid="stMetricValue"] { font-size: 1.15rem; }
+            [data-testid="stPlotlyChart"], [data-testid="stDataFrame"] { overflow-x: auto; }
         }
         </style>
         """,
