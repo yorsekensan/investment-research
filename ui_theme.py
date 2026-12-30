@@ -258,8 +258,8 @@ def apply_terminal_theme() -> None:
             """
             <div class="btc-brand">
               <div class="btc-brand-mark">₿ / RESEARCH SYSTEM</div>
-              <div class="btc-brand-name">BTC INTELLIGENCE</div>
-              <div class="btc-brand-sub">Evidence · Context · Research</div>
+              <div class="btc-brand-name">BTC INTELLIGENCE TERMINAL</div>
+              <div class="btc-brand-sub">Bitcoin · Markets · Network · Liquidity</div>
             </div>
             """,
             unsafe_allow_html=True,
