@@ -1,35 +1,74 @@
 import streamlit as st
 
-st.title("₿ BTC Intelligence")
-st.caption("Bicara berdasarkan data, fakta, dan angka.")
-
-st.info(
-    "Foundation build — data integrations are not active yet. "
-    "No live price, score, or market regime is displayed until its source and validation are implemented."
-)
-
-st.subheader("Research coverage")
-cols = st.columns(3)
-modules = [
-    ("Technical", "MA / EMA / Stochastic RSI", "Indicator definitions are being established."),
-    ("ETF flows", "Institutional demand", "Provider and historical coverage are being evaluated."),
-    ("On-chain", "Valuation and network behaviour", "Free access and metric definitions require validation."),
-    ("Mining", "Network security and miner economics", "Metrics and calculation inputs are being assessed."),
-    ("Macro", "Liquidity and cross-asset context", "Series selection and update cadence are being documented."),
-    ("Research", "Evidence-led interpretation", "Research framework is being established."),
-]
-for i, (name, scope, status) in enumerate(modules):
-    with cols[i % 3]:
-        st.markdown(f"### {name}")
-        st.write(scope)
-        st.caption(status)
-
-st.divider()
-st.subheader("Data quality rules")
 st.markdown(
-    "- Every observation must identify its provider, observation time, retrieval time, and unit.\n"
-    "- Delayed or stale data must be labelled; it must never be presented as live.\n"
-    "- Missing values remain missing. No fabricated fallbacks or silent proxy substitutions.\n"
-    "- Raw facts, calculated indicators, interpretations, and hypotheses remain separate."
+    """
+    <div class="btc-hero">
+      <div class="btc-eyebrow">Bitcoin research workspace / 01</div>
+      <h1>BTC Intelligence Terminal</h1>
+      <div class="btc-hero-copy">
+        A structured view of Bitcoin market behaviour, institutional demand,
+        network fundamentals and macro liquidity. Built to separate observable
+        facts from calculations, interpretation and uncertainty.
+      </div>
+      <div class="btc-chip-row">
+        <span class="btc-chip">BTC only</span>
+        <span class="btc-chip">Evidence first</span>
+        <span class="btc-chip">Free-first data stack</span>
+        <span class="btc-chip">No synthetic readings</span>
+      </div>
+    </div>
+    """,
+    unsafe_allow_html=True,
 )
-st.caption("Current build status: application foundation only. No investment signal is generated.")
+
+st.markdown('<div class="btc-section-label">Research coverage / module status</div>', unsafe_allow_html=True)
+
+modules = [
+    ("Technical", "READY", "ready", "MA 50/200 · EMA 13/21 · Stochastic RSI 5,3,3. Completed-candle calculations from BTC spot market data."),
+    ("ETF flows", "INTEGRATED", "ready", "Provider flow observations and private historical archive. Coverage and archive availability remain explicit."),
+    ("On-chain", "INITIAL DATA", "build", "Community network series are integrated. Valuation and holder metrics require separate source validation."),
+    ("Mining", "IN DEVELOPMENT", "build", "Difficulty, hashrate and adjustment context. Economics metrics require defensible inputs and methodology."),
+    ("Macro & liquidity", "SOURCE REVIEW", "build", "Macro series and update cadence are being assessed before any regime interpretation."),
+    ("Research notes", "FRAMEWORK", "build", "Evidence log, scenario framing and uncertainty. No unsupported composite score."),
+]
+
+cols = st.columns(3, gap="medium")
+for index, (name, status, status_class, description) in enumerate(modules):
+    with cols[index % 3]:
+        st.markdown(
+            f"""
+            <div class="btc-module">
+              <div class="btc-module-top">
+                <span class="btc-module-name">{name}</span>
+                <span class="btc-module-status {status_class}">{status}</span>
+              </div>
+              <div class="btc-module-desc">{description}</div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+
+st.markdown('<div class="btc-section-label">Operating principles</div>', unsafe_allow_html=True)
+rules = [
+    ("01 / TRACEABILITY", "Every observation should identify its provider, unit, observation time and retrieval time."),
+    ("02 / FRESHNESS", "Delayed, stale or unavailable data must be labelled. A cached value is not automatically live."),
+    ("03 / NO FABRICATION", "Missing data stays missing. No zero-fill, silent proxy substitution or invented historical coverage."),
+    ("04 / SEPARATION", "Raw facts, calculated metrics, interpretations and hypotheses are presented as distinct layers."),
+]
+rule_cols = st.columns(2, gap="medium")
+for index, (title, description) in enumerate(rules):
+    with rule_cols[index % 2]:
+        st.markdown(
+            f'<div class="btc-rule"><strong>{title}</strong><br>{description}</div>',
+            unsafe_allow_html=True,
+        )
+
+st.markdown(
+    """
+    <div class="btc-footer">
+      BTC INTELLIGENCE TERMINAL &nbsp;·&nbsp; PERSONAL RESEARCH SYSTEM
+      <br>DATA BEFORE NARRATIVE. CONTEXT BEFORE CONVICTION.
+    </div>
+    """,
+    unsafe_allow_html=True,
+)

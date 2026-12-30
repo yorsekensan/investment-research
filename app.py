@@ -1,21 +1,25 @@
 import streamlit as st
 
+from ui_theme import apply_terminal_theme
+
 st.set_page_config(
-    page_title="BTC Intelligence Platform",
+    page_title="BTC Intelligence Terminal",
     page_icon="₿",
     layout="wide",
     initial_sidebar_state="expanded",
 )
 
-home = st.Page("pages/home.py", title="Overview", icon="🏠", default=True)
-technical = st.Page("pages/technical.py", title="Technical", icon="📈")
-etf = st.Page("pages/etf.py", title="ETF Flows", icon="🏦")
-onchain = st.Page("pages/onchain.py", title="On-chain", icon="⛓️")
-mining = st.Page("pages/mining.py", title="Mining", icon="⚒️")
-macro = st.Page("pages/macro.py", title="Macro & Liquidity", icon="🌐")
-research = st.Page("pages/research.py", title="Research Notes", icon="🧠")
+apply_terminal_theme()
+
+home = st.Page("pages/home.py", title="Overview", icon="◈", default=True)
+technical = st.Page("pages/technical.py", title="Technical", icon="⌁")
+etf = st.Page("pages/etf.py", title="ETF Flows", icon="▤")
+onchain = st.Page("pages/onchain.py", title="On-chain", icon="⛓")
+mining = st.Page("pages/mining.py", title="Mining", icon="⚒")
+macro = st.Page("pages/macro.py", title="Macro & Liquidity", icon="◌")
+research = st.Page("pages/research.py", title="Research Notes", icon="✳")
 
 navigation = st.navigation({
-    "BTC Intelligence": [home, technical, etf, onchain, mining, macro, research],
+    "RESEARCH DESK": [home, technical, etf, onchain, mining, macro, research],
 })
 navigation.run()
