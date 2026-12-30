@@ -26,7 +26,7 @@ This policy governs every person, application, or organization consuming platfor
 The current Free plan explicitly disallows commercial use and redistribution and requires attribution. The API Terms additionally prohibit sharing API data or derived data with third parties, bulk collection/storage to create independent databases or for redistribution, proxy/gateway access, and developing products or services similar to, substituting for, or competing with SoSoValue without prior written consent.
 
 Because this BTC Intelligence Platform includes an ETF research module, the scope of the similarity/competition restriction is not clear enough to declare the ETF data integration permitted. Therefore:
-- Only a low-frequency API availability smoke check is enabled; it validates the response schema but does not persist or display provider data.
+- No SoSoValue API availability smoke check is run; only public legal-document monitoring remains.
 - Public legal-document monitoring is enabled.
 - ETF data ingestion for research, dashboard display, caching/history collection, exports, webhooks, downstream APIs, third-party sharing, and commercial use remain disabled pending written SoSoValue clarification.
 - Do not configure the API key in a public app runtime or enable the ETF data adapter until written confirmation is received.
@@ -36,3 +36,14 @@ Attribution does not grant redistribution or commercial rights. Derived data is 
 
 ## Consumer approval record
 Record consumer identity, purpose, fields, audience, storage/cache behaviour, redistribution, commercial status, attribution, rate limits, retention, owner, approval evidence, and review/expiry date.
+
+## CryptoETF Free deployment gate
+
+The application requires both `CRYPTOETF_PRIVATE_USE_ACK=true` and
+`CRYPTOETF_PRIVATE_APP_ACCESS_CONFIRMED=true` before it will request or display
+CryptoETF data. The second setting is an explicit operator confirmation that
+the deployed Streamlit app is restricted to approved users in the app's own
+sharing/access settings. A private source repository does not make a deployed
+Streamlit app private. If app-level access cannot be verified, leave the second
+setting unset and the ETF module remains disabled. Public display requires an
+eligible CryptoETF plan.
