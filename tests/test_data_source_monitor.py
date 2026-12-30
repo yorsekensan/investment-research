@@ -4,16 +4,9 @@ from pathlib import Path
 import tempfile
 import unittest
 from unittest.mock import Mock
-from monitor_data_sources import check_binance, check_coinmetrics, check_sosovalue_api, check_legal_documents, parse_utc, run_monitor
+from monitor_data_sources import check_binance, check_coinmetrics, check_legal_documents, parse_utc, run_monitor
 
 class DataSourceMonitorTests(unittest.TestCase):
-    def test_sosovalue_missing_key_is_warning(self):
-        self.assertEqual(check_sosovalue_api(Mock(), "")["status"], "warning")
-    def test_sosovalue_valid_smoke_check(self):
-        session=Mock(); r=Mock(); r.raise_for_status.return_value=None; r.json.return_value={"code":0,"data":[]}; session.get.return_value=r
-        r.json.return_value={"code":0,"data":[{"date":"2026-12-28","total_net_inflow":1,"total_value_traded":2,"total_net_assets":3,"cum_net_inflow":4}]}
-        result=check_sosovalue_api(session,"secret")
-        self.assertEqual(result["status"],"healthy"); self.assertNotIn("secret",repr(result))
     def test_legal_document_change_requires_review(self):
         session=Mock(); r=Mock(); r.raise_for_status.return_value=None; r.content=b"changed terms"; r.status_code=200; r.headers={}; session.get.return_value=r
         results,changes=check_legal_documents(session,[{"id":"terms","url":"https://example.com/terms"}],{"terms":{"sha256":"old"}})
