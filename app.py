@@ -11,15 +11,17 @@ st.set_page_config(
 
 apply_terminal_theme()
 
-home = st.Page("pages/home.py", title="Overview", icon="◈", default=True)
+overview = st.Page("pages/home.py", title="Overview", icon="◈", default=True)
 technical = st.Page("pages/technical.py", title="Technical", icon="⌁")
 etf = st.Page("pages/etf.py", title="ETF Flows", icon="▤")
 onchain = st.Page("pages/onchain.py", title="On-chain", icon="⛓")
 mining = st.Page("pages/mining.py", title="Mining", icon="⚒")
 macro = st.Page("pages/macro.py", title="Macro & Liquidity", icon="◌")
-research = st.Page("pages/research.py", title="Research Notes", icon="✳")
 
-navigation = st.navigation({
-    "RESEARCH DESK": [home, technical, etf, onchain, mining, macro, research],
-})
+# Keep navigation flat and predictable across Streamlit versions and screen sizes.
+navigation = st.navigation(
+    [overview, technical, etf, onchain, mining, macro],
+    position="sidebar",
+    expanded=True,
+)
 navigation.run()
