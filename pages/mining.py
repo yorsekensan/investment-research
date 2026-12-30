@@ -21,7 +21,7 @@ def load_hashrate_snapshot():
 
 
 if st.button("Refresh mining data", key="refresh_mining_data"):
-    st.cache_data.clear()
+    load_hashrate_snapshot.clear()
 
 try:
     with st.spinner("Fetching verified daily BTC hashrate observations..."):
