@@ -52,7 +52,7 @@
       "provider": "SoSoValue",
       "data_product": "US spot BTC ETF summary/flows API",
       "purpose": "BTC ETF flows and fund data",
-      "operational_status": "active",
+      "operational_status": "monitoring_only",
       "rights_status": "operational_monitoring_only_data_use_pending_written_clarification",
       "allowed_use": [
         "provider_terms_change_monitoring",
@@ -72,7 +72,7 @@
       "license_or_terms": "Free plan: no commercial use or redistribution; attribution required. API Terms additionally prohibit third-party sharing of API/derived data, bulk collection for independent databases or redistribution, proxy/gateway access, and similar/substitute/competitive products without prior written consent. Because this BTC platform includes an ETF research module, do not activate/display ETF API data until SoSoValue confirms in writing that this private non-commercial use is permitted.",
       "evidence_url": "https://sosovalue.com/developer/legal",
       "reviewed_on": "2026-12-29",
-      "activation_gate": "Only low-frequency API availability smoke checks (no response payload persistence/display) and public legal-document monitoring are enabled. ETF data ingestion, caching beyond transient request handling, dashboard display, exports, downstream access, and commercial/public use remain disabled pending written SoSoValue clarification and review.",
+      "activation_gate": "Not an active platform data provider. Only public legal-document change monitoring remains; no API availability checks or ETF data ingestion are run.",
       "legal_documents": [
         {
           "id": "sosovalue_api_terms",

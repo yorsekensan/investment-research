@@ -36,3 +36,14 @@ Attribution does not grant redistribution or commercial rights. Derived data is 
 
 ## Consumer approval record
 Record consumer identity, purpose, fields, audience, storage/cache behaviour, redistribution, commercial status, attribution, rate limits, retention, owner, approval evidence, and review/expiry date.
+
+## CryptoETF Free deployment gate
+
+The application requires both `CRYPTOETF_PRIVATE_USE_ACK=true` and
+`CRYPTOETF_PRIVATE_APP_ACCESS_CONFIRMED=true` before it will request or display
+CryptoETF data. The second setting is an explicit operator confirmation that
+the deployed Streamlit app is restricted to approved users in the app's own
+sharing/access settings. A private source repository does not make a deployed
+Streamlit app private. If app-level access cannot be verified, leave the second
+setting unset and the ETF module remains disabled. Public display requires an
+eligible CryptoETF plan.

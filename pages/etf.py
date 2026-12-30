@@ -7,6 +7,7 @@ import streamlit as st
 from data_providers.cryptoetf import CryptoETFDataError, fetch_btc_etf_flows
 from data_providers.github_app import GitHubAppAuthError, create_installation_token
 from data_providers.freshness import format_observation_age
+from data_providers.private_use import is_private_etf_use_confirmed
 from data_providers.cryptoetf_archive import (
     CryptoETFArchiveError,
     fetch_private_cryptoetf_archive,
@@ -27,6 +28,13 @@ private_ack = str(
     st.secrets.get("CRYPTOETF_PRIVATE_USE_ACK", "") or
     os.getenv("CRYPTOETF_PRIVATE_USE_ACK", "")
 ).lower() == "true"
+private_app_access_confirmed = str(
+    st.secrets.get("CRYPTOETF_PRIVATE_APP_ACCESS_CONFIRMED", "") or
+    os.getenv("CRYPTOETF_PRIVATE_APP_ACCESS_CONFIRMED", "")
+).lower() == "true"
+private_use_confirmed = is_private_etf_use_confirmed(
+    private_ack, private_app_access_confirmed
+)
 github_app_id = st.secrets.get("GITHUB_APP_ID", "") or os.getenv("GITHUB_APP_ID", "")
 github_installation_id = (
     st.secrets.get("GITHUB_APP_INSTALLATION_ID", "") or
@@ -43,11 +51,15 @@ if not api_key:
         "https://cryptoetf.today/en/api and set CRYPTOETF_API_KEY in Streamlit "
         "secrets or the environment."
     )
-elif not private_ack:
+elif not private_use_confirmed:
     st.warning(
-        "The CryptoETF Free plan is for personal, non-commercial use. "
-        "Set CRYPTOETF_PRIVATE_USE_ACK=true only when this dashboard is private "
-        "and not publicly accessible. Public display requires an eligible plan."
+        "ETF data is disabled until private-use conditions are explicitly confirmed. "
+        "The CryptoETF Free plan requires a private, non-commercial dashboard. "
+        "First restrict this Streamlit app to approved users in the app's sharing settings; "
+        "a private GitHub repository or an acknowledgement secret does not make the app private. "
+        "Then set CRYPTOETF_PRIVATE_USE_ACK=true and "
+        "CRYPTOETF_PRIVATE_APP_ACCESS_CONFIRMED=true in Streamlit secrets. "
+        "Public display requires an eligible CryptoETF plan."
     )
 else:
     @st.cache_data(ttl=3600, show_spinner=False)

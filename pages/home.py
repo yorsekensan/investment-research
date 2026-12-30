@@ -1,4 +1,10 @@
+import json
+from datetime import datetime, timezone
+from pathlib import Path
+
 import streamlit as st
+
+from data_providers.freshness import format_observation_age
 
 st.markdown(
     """
@@ -47,6 +53,51 @@ for index, (name, status, status_class, description) in enumerate(modules):
             """,
             unsafe_allow_html=True,
         )
+
+
+st.markdown('<div class="btc-section-label">Operational data-source health</div>', unsafe_allow_html=True)
+health_path = Path(__file__).resolve().parents[1] / "data_source_health_state.json"
+try:
+    health_state = json.loads(health_path.read_text(encoding="utf-8"))
+except (OSError, json.JSONDecodeError):
+    health_state = {}
+
+health_sources = health_state.get("sources", {})
+health_updated_at = health_state.get("updated_at")
+if not health_sources or not health_updated_at:
+    st.info("Operational source-health snapshot is not available yet.")
+else:
+    try:
+        checked_at = datetime.fromisoformat(health_updated_at.replace("Z", "+00:00"))
+        checked_age = format_observation_age(checked_at)
+    except (TypeError, ValueError):
+        checked_age = "Invalid timestamp"
+    st.caption(
+        f"Last automated check: {health_updated_at} UTC · {checked_age}. "
+        "This reports endpoint/schema checks, not upstream data-use permission."
+    )
+    source_labels = {
+        "binance_spot_btcusdt": "Binance BTC spot",
+        "coinmetrics_community_btc": "Coin Metrics Community",
+    }
+    visible_sources = [
+        (source_id, record)
+        for source_id, record in health_sources.items()
+        if source_id in source_labels
+    ]
+    if visible_sources:
+        health_cols = st.columns(len(visible_sources), gap="medium")
+        for column, (source_id, record) in zip(health_cols, visible_sources):
+            with column:
+                status = str(record.get("status", "unknown")).upper()
+                column.metric(source_labels[source_id], status)
+                detail = record.get("message", "No diagnostic detail supplied.")
+                observed = record.get("latest_observation_at")
+                if observed:
+                    detail += f" Latest observation: {observed}."
+                st.caption(detail)
+    else:
+        st.info("No currently monitored market-data sources are present in the latest snapshot.")
 
 st.markdown('<div class="btc-section-label">Operating principles</div>', unsafe_allow_html=True)
 rules = [
