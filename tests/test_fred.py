@@ -1,19 +1,17 @@
-from unittest.mock import Mock
-
-import pytest
+import unittest
 
 from data_providers.fred import FREDDataError, fetch_macro_series
 
 
 class FakeResponse:
     def __init__(self, payload):
-        self._payload = payload
+        self.payload = payload
 
     def raise_for_status(self):
         return None
 
     def json(self):
-        return self._payload
+        return self.payload
 
 
 class FakeSession:
@@ -33,20 +31,23 @@ class FakeSession:
         })
 
 
-def test_fred_requires_api_key():
-    with pytest.raises(ValueError, match="API key"):
-        fetch_macro_series("")
+class FREDAdapterTests(unittest.TestCase):
+    def test_requires_api_key(self):
+        with self.assertRaisesRegex(ValueError, "API key"):
+            fetch_macro_series("")
+
+    def test_excludes_series_with_copyright_note(self):
+        with self.assertRaisesRegex(FREDDataError, "third-party copyright"):
+            fetch_macro_series("test-key", session=FakeSession(copyrighted=True))
+
+    def test_normalizes_and_skips_missing_observations(self):
+        series = fetch_macro_series("test-key", session=FakeSession())
+        self.assertEqual(len(series), 4)
+        walcl = series[0]
+        self.assertEqual(walcl.series_id, "WALCL")
+        self.assertEqual(len(walcl.data), 2)
+        self.assertAlmostEqual(walcl.data.iloc[-1]["value"], 101.0 / 1_000_000)
 
 
-def test_fred_excludes_series_with_copyright_note():
-    with pytest.raises(FREDDataError, match="third-party copyright"):
-        fetch_macro_series("test-key", session=FakeSession(copyrighted=True))
-
-
-def test_fred_normalizes_and_skips_missing_observations():
-    series = fetch_macro_series("test-key", session=FakeSession())
-    assert len(series) == 4
-    walcl = series[0]
-    assert walcl.series_id == "WALCL"
-    assert len(walcl.data) == 2
-    assert walcl.data.iloc[-1]["value"] == pytest.approx(101.0 / 1_000_000)
+if __name__ == "__main__":
+    unittest.main()
