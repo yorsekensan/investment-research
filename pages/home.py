@@ -2,8 +2,11 @@ import json
 from datetime import datetime, timezone
 from pathlib import Path
 
+import pandas as pd
 import streamlit as st
 
+from analytics.technical import calculate_indicators
+from data_providers.binance_spot import MarketDataError, fetch_btc_ohlcv
 from data_providers.freshness import format_observation_age
 
 st.markdown(
@@ -26,6 +29,50 @@ st.markdown(
     """,
     unsafe_allow_html=True,
 )
+
+# Live BTC market snapshot: use the same completed-candle engine as Technical.
+@st.cache_data(ttl=300, show_spinner=False)
+def load_overview_market_snapshot():
+    snapshot = fetch_btc_ohlcv(timeframe="1D", limit=1000)
+    indicators = calculate_indicators(snapshot.candles, "1D")
+    return snapshot, indicators
+
+
+st.markdown('<div class="btc-section-label">BTC market snapshot / daily</div>', unsafe_allow_html=True)
+try:
+    with st.spinner("Refreshing BTC daily market snapshot..."):
+        market_snapshot, market_indicators = load_overview_market_snapshot()
+    if market_indicators.empty:
+        st.warning("No completed daily BTC candles are available.")
+    else:
+        latest_market = market_indicators.iloc[-1]
+        def overview_value(column, suffix=""):
+            value = latest_market[column]
+            return "Unavailable" if pd.isna(value) else f"{value:,.2f}{suffix}"
+
+        price_cols = st.columns(3, gap="small")
+        price_cols[0].metric("BTC close", overview_value("close", " USDT"))
+        price_cols[1].metric("MA 50", overview_value("ma_50", " USDT"))
+        price_cols[2].metric("MA 200", overview_value("ma_200", " USDT"))
+
+        momentum_cols = st.columns(3, gap="small")
+        momentum_cols[0].metric("EMA 13", overview_value("ema_13", " USDT"))
+        momentum_cols[1].metric("EMA 21", overview_value("ema_21", " USDT"))
+        momentum_cols[2].metric("Stoch RSI %K", overview_value("stoch_rsi_k"))
+
+        st.caption(
+            f"Binance Spot BTCUSDT · 1D completed candles only · "
+            f"Latest close: {latest_market['close_time']:%Y-%m-%d %H:%M UTC} · "
+            f"Retrieved: {market_snapshot.retrieved_at:%Y-%m-%d %H:%M UTC} · "
+            f"Provider server: {market_snapshot.provider_server_time:%Y-%m-%d %H:%M UTC}"
+        )
+        st.caption(
+            "These are raw price/indicator readings, not a composite score or buy/sell signal. "
+            "Open the Technical page for chart context, methodology and interpretation."
+        )
+except MarketDataError as exc:
+    st.warning(f"BTC daily snapshot unavailable: {exc}")
+    st.caption("No substitute or stale value is presented as live data.")
 
 st.markdown('<div class="btc-section-label">Research coverage / module status</div>', unsafe_allow_html=True)
 
