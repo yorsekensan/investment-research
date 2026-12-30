@@ -22,12 +22,19 @@ with config_path.open("r", encoding="utf-8") as f:
 
 timeframes = config["timeframes"]["options"]
 default_timeframe = config["timeframes"]["default"]
-selected_timeframe = st.selectbox(
+st.markdown("**Chart timeframe**")
+selected_timeframe = st.radio(
     "Chart timeframe",
     options=timeframes,
     index=timeframes.index(default_timeframe),
-    help="Changing timeframe changes the duration represented by every MA, EMA, and Stochastic RSI period.",
+    format_func=lambda value: {"1D": "Daily", "1W": "Weekly", "1M": "Monthly"}[value],
+    horizontal=True,
+    label_visibility="collapsed",
+    key="technical_timeframe",
+    help="Choose Daily, Weekly or Monthly candles. Indicator lengths are counted in completed candles.",
 )
+timeframe_labels = {"1D": "Daily", "1W": "Weekly", "1M": "Monthly"}
+st.caption(f"Viewing **{timeframe_labels[selected_timeframe]}** candles · Select a button above to change timeframe.")
 
 interval_descriptions = {
     "1D": "1 day per candle",

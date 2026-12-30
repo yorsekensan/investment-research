@@ -45,3 +45,17 @@ sharing/access settings. A private source repository does not make a deployed
 Streamlit app private. If app-level access cannot be verified, leave the second
 setting unset and the ETF module remains disabled. Public display requires an
 eligible CryptoETF plan.
+
+
+## Macro data provider: FRED
+
+The Macro & Liquidity page uses the FRED API for a small set of individually displayed US series: Federal Reserve total assets (WALCL), reserve balances (WRESBAL), the 10-year Treasury constant maturity rate (DGS10), and the broad trade-weighted US dollar index (DTWEXBGS). Each series is checked for a third-party copyright note before its observations are used; any series carrying such a note is excluded.
+
+FRED requires a registered API key, attribution, and the notice: "This product uses the FRED API but is not endorsed or certified by the Federal Reserve Bank of St. Louis." Third-party series can carry additional rights restrictions. The page therefore remains gated until the deployed app is restricted to approved users and personal/non-commercial use is confirmed. Do not use the FRED API or series for public redistribution, commercial use, or data archiving without reviewing the applicable rights and obtaining any required permission.
+
+Required Streamlit Secrets:
+- `FRED_API_KEY`
+- `FRED_PRIVATE_USE_ACK=true`
+- `FRED_PRIVATE_APP_ACCESS_CONFIRMED=true`
+
+The last setting is an operator attestation, not automatic verification. Leave the gate closed if app-level private access is not confirmed. See [FRED API Terms](https://fred.stlouisfed.org/docs/api/terms_of_use.html) and [FRED Services Terms](https://fred.stlouisfed.org/legal/terms/).
