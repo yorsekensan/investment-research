@@ -27,6 +27,7 @@ selected_timeframe = st.radio(
     "Chart timeframe",
     options=timeframes,
     index=timeframes.index(default_timeframe),
+    format_func=lambda value: {"1D": "Daily", "1W": "Weekly", "1M": "Monthly"}[value],
     horizontal=True,
     label_visibility="collapsed",
     key="technical_timeframe",
