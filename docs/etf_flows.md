@@ -26,16 +26,34 @@ The Streamlit app reads these values from Streamlit Secrets or environment varia
 
 - `CRYPTOETF_API_KEY`: CryptoETF API key.
 - `CRYPTOETF_PRIVATE_USE_ACK=true`: operator acknowledgement of private, non-commercial use. This flag is not access control.
-- `BTC_ARCHIVE_GITHUB_TOKEN`: fine-grained GitHub personal access token used only to read the private archive repository.
+- `GITHUB_APP_ID`: numeric GitHub App ID.
+- `GITHUB_APP_INSTALLATION_ID`: numeric installation ID for the app installation on the `yorsekensan` account.
+- `GITHUB_APP_PRIVATE_KEY`: complete PEM private key generated for the GitHub App.
 
-Create the GitHub token at https://github.com/settings/personal-access-tokens/new:
-1. Select **Fine-grained token**.
-2. Set resource owner to `yorsekensan`.
-3. Under repository access, select **Only select repositories** and choose `btc-intelligence-data`.
-4. Under repository permissions, set **Contents: Read-only**. No write, Actions, Administration, or other permissions are needed.
-5. Create the token and store it directly in Streamlit Secrets as `BTC_ARCHIVE_GITHUB_TOKEN`. Never paste it into chat, source code, GitHub commits, or a public issue.
+### One-time GitHub App setup
 
-The token is not required for the rest of the application. Without it, the ETF page falls back to the live API's 30-day window and clearly indicates that the private archive is not connected.
+1. Open https://github.com/settings/apps/new and create a private GitHub App (for use by this account only).
+2. Give it a clear name, for example `btc-intelligence-archive-reader`. A homepage URL can be the main repository URL. Webhooks are not needed; disable **Active**.
+3. Under **Repository permissions**, set **Contents: Read-only**. Leave all other permissions at **No access**.
+4. Create the app, then note its **App ID** from the app settings page.
+5. Open **Generate a private key** and download the PEM file. Keep it private; do not commit it or send it in chat.
+6. Use **Install App** and install it on the `yorsekensan` account. Choose **Only select repositories** and select only `btc-intelligence-data`.
+7. After installation, open the installation settings page. Its URL ends with the numeric installation ID (the number after `/settings/installations/`).
+8. Add the three values to Streamlit Cloud **Secrets**. Store the full PEM contents as a multiline TOML string:
+
+```toml
+GITHUB_APP_ID = "123456"
+GITHUB_APP_INSTALLATION_ID = "12345678"
+GITHUB_APP_PRIVATE_KEY = """-----BEGIN RSA PRIVATE KEY-----
+paste the complete PEM contents here
+-----END RSA PRIVATE KEY-----"""
+```
+
+The example numbers and key above are placeholders, not real credentials. Never paste the private key into chat, source code, GitHub commits, or an issue.
+
+The app signs a short-lived GitHub App JWT and exchanges it for an installation access token. The installation token is cached for 50 minutes (GitHub tokens expire after one hour), then renewed automatically. The private key is the long-lived credential and should be rotated if exposed or according to your security practice. No personal access token is required.
+
+After the App is working, remove the old `BTC_ARCHIVE_GITHUB_TOKEN` secret from Streamlit Cloud. If GitHub App credentials are missing or invalid, the ETF page falls back to the live API's rolling 30-day window and explains that the archive is unavailable.
 
 ## Private historical archive
 
