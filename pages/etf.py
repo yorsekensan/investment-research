@@ -186,93 +186,106 @@ else:
                 labels={"date": "Reporting date", "total_net_flow_usd_m": "Net flow (USD M)"},
             )
             fig.add_hline(y=0, line_width=1, line_dash="dash")
-            st.plotly_chart(fig, use_container_width=True)
+            fig.update_layout(height=340, margin=dict(l=12, r=12, t=52, b=16), autosize=True)
+            st.plotly_chart(fig, use_container_width=True, config={"responsive": True, "displayModeBar": False})
 
-            cumulative = chart_data.sort_values("date").copy()
-            cumulative["cumulative_net_flow_usd_m"] = cumulative["total_net_flow_usd_m"].cumsum()
-            cumulative_fig = px.line(
-                cumulative,
-                x="date",
-                y="cumulative_net_flow_usd_m",
-                title="Cumulative net flows since first available observation",
-                labels={"date": "Reporting date", "cumulative_net_flow_usd_m": "Cumulative net flow (USD M)"},
-            )
-            st.plotly_chart(cumulative_fig, use_container_width=True)
-            st.caption(
-                "Cumulative flow starts at the earliest observation available in this archive; "
-                "it is not represented as the lifetime cumulative flow since ETF launch."
-            )
-
-            st.subheader("Fund-level flows")
-            available_dates = sorted(snapshot.funds["date"].dropna().unique(), reverse=True)
-            if available_dates:
-                selected_date = st.selectbox("Reporting date", available_dates)
-                selected = snapshot.funds[snapshot.funds["date"] == selected_date].copy()
-                selected = selected.rename(columns={
-                    "ticker": "ETF",
-                    "issuer": "Issuer",
-                    "net_flow_usd_m": "Net flow (USD M)",
-                })
-                st.dataframe(
-                    selected[["ETF", "Issuer", "Net flow (USD M)"]],
-                    hide_index=True,
-                    use_container_width=True,
+            with st.expander("Cumulative flow history", expanded=False):
+                cumulative = chart_data.sort_values("date").copy()
+                cumulative["cumulative_net_flow_usd_m"] = cumulative["total_net_flow_usd_m"].cumsum()
+                cumulative_fig = px.line(
+                    cumulative,
+                    x="date",
+                    y="cumulative_net_flow_usd_m",
+                    title="Cumulative net flows since first available observation",
+                    labels={"date": "Reporting date", "cumulative_net_flow_usd_m": "Cumulative net flow (USD M)"},
                 )
-
-            if archive_loaded and not snapshot.funds.empty:
-                st.subheader("Fund cumulative flows")
-                fund_totals = (
-                    snapshot.funds.groupby(["ticker", "issuer"], dropna=False)["net_flow_usd_m"]
-                    .sum(min_count=1)
-                    .reset_index()
-                    .sort_values("net_flow_usd_m", ascending=False, na_position="last")
-                )
-                fund_totals = fund_totals.rename(columns={
-                    "ticker": "ETF",
-                    "issuer": "Issuer",
-                    "net_flow_usd_m": "Cumulative net flow (USD M)",
-                })
-                st.dataframe(fund_totals, hide_index=True, use_container_width=True)
+                cumulative_fig.update_layout(height=320, margin=dict(l=12, r=12, t=52, b=16), autosize=True)
+                st.plotly_chart(cumulative_fig, use_container_width=True, config={"responsive": True, "displayModeBar": False})
                 st.caption(
-                    "Fund cumulative totals cover only the reporting dates available in the archive. "
-                    "Missing fund values remain missing and are not treated as zero."
+                    "Cumulative flow starts at the earliest observation available in this archive; "
+                    "it is not represented as the lifetime cumulative flow since ETF launch."
                 )
-
-            if not snapshot.fund_assets.empty:
-                st.subheader("Current fund assets")
-                aum = snapshot.fund_assets.dropna(subset=["net_assets_usd_m"]).copy()
-                if not aum.empty:
-                    aum = aum.rename(columns={
+    
+    
+            with st.expander("Fund-level daily detail", expanded=False):
+                st.subheader("Fund-level flows")
+                available_dates = sorted(snapshot.funds["date"].dropna().unique(), reverse=True)
+                if available_dates:
+                    selected_date = st.selectbox("Reporting date", available_dates)
+                    selected = snapshot.funds[snapshot.funds["date"] == selected_date].copy()
+                    selected = selected.rename(columns={
                         "ticker": "ETF",
-                        "name": "Fund",
                         "issuer": "Issuer",
-                        "net_assets_usd_m": "Net assets (USD M)",
-                        "coins_held": "BTC held",
-                        "net_assets_date": "AUM date",
+                        "net_flow_usd_m": "Net flow (USD M)",
                     })
                     st.dataframe(
-                        aum[["ETF", "Fund", "Issuer", "Net assets (USD M)", "BTC held", "AUM date"]],
+                        selected[["ETF", "Issuer", "Net flow (USD M)"]],
                         hide_index=True,
                         use_container_width=True,
                     )
-
-            if archive_loaded and aum_history is not None and not aum_history.empty:
-                st.subheader("Historical aggregate AUM")
-                historical_aum = aum_history.dropna(subset=["total_net_assets_usd_m"])
-                if not historical_aum.empty:
-                    aum_fig = px.line(
-                        historical_aum,
-                        x="date",
-                        y="total_net_assets_usd_m",
-                        title="BTC ETF aggregate net assets (reported snapshots)",
-                        labels={"date": "Snapshot date", "total_net_assets_usd_m": "Net assets (USD M)"},
+    
+    
+            with st.expander("Fund cumulative flows", expanded=False):
+                if archive_loaded and not snapshot.funds.empty:
+                    st.subheader("Fund cumulative flows")
+                    fund_totals = (
+                        snapshot.funds.groupby(["ticker", "issuer"], dropna=False)["net_flow_usd_m"]
+                        .sum(min_count=1)
+                        .reset_index()
+                        .sort_values("net_flow_usd_m", ascending=False, na_position="last")
                     )
-                    st.plotly_chart(aum_fig, use_container_width=True)
+                    fund_totals = fund_totals.rename(columns={
+                        "ticker": "ETF",
+                        "issuer": "Issuer",
+                        "net_flow_usd_m": "Cumulative net flow (USD M)",
+                    })
+                    st.dataframe(fund_totals, hide_index=True, use_container_width=True)
                     st.caption(
-                        "AUM is a point-in-time snapshot, not daily flow. Historical coverage begins "
-                        "when snapshots have actually been archived; no backfill is fabricated."
+                        "Fund cumulative totals cover only the reporting dates available in the archive. "
+                        "Missing fund values remain missing and are not treated as zero."
                     )
-
+    
+    
+            with st.expander("Current fund assets", expanded=False):
+                if not snapshot.fund_assets.empty:
+                    st.subheader("Current fund assets")
+                    aum = snapshot.fund_assets.dropna(subset=["net_assets_usd_m"]).copy()
+                    if not aum.empty:
+                        aum = aum.rename(columns={
+                            "ticker": "ETF",
+                            "name": "Fund",
+                            "issuer": "Issuer",
+                            "net_assets_usd_m": "Net assets (USD M)",
+                            "coins_held": "BTC held",
+                            "net_assets_date": "AUM date",
+                        })
+                        st.dataframe(
+                            aum[["ETF", "Fund", "Issuer", "Net assets (USD M)", "BTC held", "AUM date"]],
+                            hide_index=True,
+                            use_container_width=True,
+                        )
+    
+    
+            with st.expander("Historical aggregate AUM", expanded=False):
+                if archive_loaded and aum_history is not None and not aum_history.empty:
+                    st.subheader("Historical aggregate AUM")
+                    historical_aum = aum_history.dropna(subset=["total_net_assets_usd_m"])
+                    if not historical_aum.empty:
+                        aum_fig = px.line(
+                            historical_aum,
+                            x="date",
+                            y="total_net_assets_usd_m",
+                            title="BTC ETF aggregate net assets (reported snapshots)",
+                            labels={"date": "Snapshot date", "total_net_assets_usd_m": "Net assets (USD M)"},
+                        )
+                        aum_fig.update_layout(height=320, margin=dict(l=12, r=12, t=52, b=16), autosize=True)
+                    st.plotly_chart(aum_fig, use_container_width=True, config={"responsive": True, "displayModeBar": False})
+                        st.caption(
+                            "AUM is a point-in-time snapshot, not daily flow. Historical coverage begins "
+                            "when snapshots have actually been archived; no backfill is fabricated."
+                        )
+    
+    
             st.caption(
                 "Flows are reported in USD millions. A null fund value means not reported, not zero. "
                 "BTC ETF flows are not a tape of spot-market BTC executions. The provider's Free API "
