@@ -6,6 +6,7 @@ import streamlit as st
 
 from data_providers.cryptoetf import CryptoETFDataError, fetch_btc_etf_flows
 from data_providers.github_app import GitHubAppAuthError, create_installation_token
+from data_providers.freshness import format_observation_age
 from data_providers.cryptoetf_archive import (
     CryptoETFArchiveError,
     fetch_private_cryptoetf_archive,
@@ -94,6 +95,40 @@ else:
             st.caption(archive_error)
 
         valid_flows = snapshot.flows.dropna(subset=["total_net_flow_usd_m"])
+        archive_count = archive.flow_observation_count if archive_loaded else 0
+        archive_status = (
+            "AVAILABLE" if archive_loaded and archive_count > 0
+            else "EMPTY" if archive_loaded
+            else "UNAVAILABLE"
+        )
+        live_status = "AVAILABLE" if not valid_flows.empty else "EMPTY"
+        st.subheader("Data reliability")
+        health_left, health_middle, health_right = st.columns(3)
+        health_left.metric("Live API", live_status)
+        health_middle.metric(
+            "Provider update age",
+            format_observation_age(snapshot.provider_updated_at),
+            help="Age is shown as reported; no universal stale threshold is imposed because market holidays and provider publication cadence vary.",
+        )
+        health_right.metric("Private archive", archive_status)
+        if archive_loaded:
+            st.caption(
+                f"Archive coverage: {archive.first_flow_date or '—'} to "
+                f"{archive.last_flow_date or '—'} · {archive_count:,} flow dates · "
+                f"retrieved {archive.retrieved_at:%Y-%m-%d %H:%M UTC}. "
+                "Archive retrieval time is distinct from the provider's observation date."
+            )
+        elif archive_error:
+            st.caption(
+                "Archive fallback is active: this page uses only the live rolling API window. "
+                "Historical archive values are not inferred or substituted."
+            )
+        else:
+            st.caption(
+                "Private archive is not connected. Historical coverage is unavailable; "
+                "the live provider window remains limited."
+            )
+
         if snapshot.flows.empty or valid_flows.empty:
             st.warning("No aggregate ETF flow observations are currently available.")
         else:
