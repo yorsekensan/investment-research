@@ -279,7 +279,7 @@ else:
                             labels={"date": "Snapshot date", "total_net_assets_usd_m": "Net assets (USD M)"},
                         )
                         aum_fig.update_layout(height=320, margin=dict(l=12, r=12, t=52, b=16), autosize=True)
-                    st.plotly_chart(aum_fig, use_container_width=True, config={"responsive": True, "displayModeBar": False})
+                        st.plotly_chart(aum_fig, use_container_width=True, config={"responsive": True, "displayModeBar": False})
                         st.caption(
                             "AUM is a point-in-time snapshot, not daily flow. Historical coverage begins "
                             "when snapshots have actually been archived; no backfill is fabricated."
