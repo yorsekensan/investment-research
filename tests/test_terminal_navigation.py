@@ -4,7 +4,6 @@ These tests do not replace a browser smoke test, but they catch missing page
 targets and syntax errors before a change reaches the deployed app.
 """
 import ast
-import re
 import unittest
 from pathlib import Path
 
@@ -30,14 +29,20 @@ class TerminalNavigationTests(unittest.TestCase):
             with self.subTest(target=target):
                 self.assertTrue((ROOT / target).is_file(), f"Missing navigation target: {target}")
 
-    def test_overview_page_links_target_existing_pages(self):
+    def test_overview_module_targets_exist(self):
         home = PAGES_DIR / "home.py"
-        source = home.read_text(encoding="utf-8")
-        targets = re.findall(r"""st\.page_link\(\s*["']([^"']+)["']""", source)
-        self.assertTrue(targets, "No static st.page_link targets found on the overview page")
+        tree = ast.parse(home.read_text(encoding="utf-8"), filename=str(home))
+        targets = sorted({
+            node.value for node in ast.walk(tree)
+            if isinstance(node, ast.Constant)
+            and isinstance(node.value, str)
+            and node.value.startswith("pages/")
+            and node.value.endswith(".py")
+        })
+        self.assertTrue(targets, "No page targets found in the overview module declarations")
         for target in targets:
             with self.subTest(target=target):
-                self.assertTrue((ROOT / target).is_file(), f"Missing overview page link target: {target}")
+                self.assertTrue((ROOT / target).is_file(), f"Missing overview module target: {target}")
 
     def test_application_and_page_sources_parse(self):
         source_files = [APP_FILE, *sorted(PAGES_DIR.glob("*.py"))]
