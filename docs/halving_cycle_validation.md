@@ -11,7 +11,7 @@ The first validation lab uses Coin Metrics Community API `PriceUSD` daily refere
 - 2020-05-11
 - 2024-04-20
 
-A cycle runs from one halving date up to (but not including) the next halving date. The 2024 cycle is explicitly incomplete. Data before the first halving is retained as indicator warm-up but is not assigned to a halving cycle.
+A post-halving cycle runs from one halving date up to (but not including) the next halving date. Each halving also has a separate 365-day pre-halving observation window. The 2024 post-halving cycle is explicitly incomplete. Data before the first pre-halving window is retained as indicator warm-up but is not assigned to a halving study window.
 
 ## Signal rules (initial research baseline)
 
@@ -23,6 +23,15 @@ A cycle runs from one halving date up to (but not including) the next halving da
 - WAIT: otherwise.
 
 These rules are transparent baseline hypotheses, not optimized parameters or recommendations.
+
+## Cycle phase grouping
+
+- Pre-halving: days -365 to -1.
+- Post-halving: days 0 to 364.
+- Expansion: days 365 to 899.
+- Late cycle: day 900 onward until the next halving.
+
+These are transparent descriptive buckets, not claims that every cycle follows identical phases.
 
 ## Outcome measurement
 
