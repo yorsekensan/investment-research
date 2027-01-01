@@ -110,7 +110,10 @@ def apply_terminal_theme() -> None:
     [data-testid="stSidebar"] > div:first-child { padding-top: .8rem; }
     [data-testid="stSidebar"] [data-testid="stMarkdownContainer"] p { color: var(--btc-muted); }
     [data-testid="stSidebar"] [data-testid="stPageLink"] a { border-radius: 8px; padding: .5rem .65rem; margin: .1rem 0; }
-    [data-testid="stSidebar"] [data-testid="stPageLink"] a:hover { background: var(--btc-panel-soft); }\n    [data-testid="stSidebarNav"] { padding-top: .35rem; }\n    [data-testid="stSidebarNav"] a { border-radius: 8px; margin: .16rem .25rem; min-height: 2.55rem; }\n    [data-testid="stSidebarNav"] a[aria-current="page"] { background: var(--btc-accent-soft); border-left: 3px solid var(--btc-accent); font-weight: 750; }
+    [data-testid="stSidebar"] [data-testid="stPageLink"] a:hover { background: var(--btc-panel-soft); }
+    [data-testid="stSidebarNav"] { padding-top: .35rem; }
+    [data-testid="stSidebarNav"] a { border-radius: 8px; margin: .16rem .25rem; min-height: 2.55rem; }
+    [data-testid="stSidebarNav"] a[aria-current="page"] { background: var(--btc-accent-soft); border-left: 3px solid var(--btc-accent); font-weight: 750; }
     .block-container { max-width: 1540px; padding: 1.7rem 2.35rem 3rem; }
     h1, h2, h3 { color: var(--btc-text); letter-spacing: -.02em; line-height: 1.25; }
     h1 { font-size: clamp(1.65rem, 2.5vw, 2.15rem); font-weight: 680; margin-bottom: .4rem; }
@@ -176,7 +179,8 @@ def apply_terminal_theme() -> None:
     .btc-chip-row { display:flex; flex-wrap:wrap; gap:.42rem; margin-top:.9rem; }
     .btc-chip { border: 1px solid var(--btc-line); background: var(--btc-panel); border-radius: 6px; padding: .24rem .5rem; color: var(--btc-muted); font-size: .64rem; font-weight: 700; letter-spacing: .045em; }
     .btc-section-label { color: var(--btc-muted); margin: 1.15rem 0 .65rem; }
-    .btc-module { min-height: 128px; height: 100%; padding: 1.05rem; background: var(--btc-panel); border: 1px solid var(--btc-line); border-radius: 11px; box-shadow: 0 5px 18px rgba(0,0,0,.045); transition: border-color .15s ease, transform .15s ease; }\n    .btc-module:hover { border-color: var(--btc-accent); transform: translateY(-2px); }
+    .btc-module { min-height: 128px; height: 100%; padding: 1.05rem; background: var(--btc-panel); border: 1px solid var(--btc-line); border-radius: 11px; box-shadow: 0 5px 18px rgba(0,0,0,.045); transition: border-color .15s ease, transform .15s ease; }
+    .btc-module:hover { border-color: var(--btc-accent); transform: translateY(-2px); }
     .btc-module-top { display:flex; align-items:flex-start; justify-content:space-between; gap:.5rem; margin-bottom:.6rem; }
     .btc-module-name { color:var(--btc-text); font-weight:700; font-size:.91rem; }
     .btc-module-status { color:var(--btc-accent); font-size:.62rem; font-weight:780; letter-spacing:.055em; text-align:right; }
