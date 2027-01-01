@@ -17,16 +17,34 @@ HALVINGS = [
 
 
 def _rsi_wilder(close: pd.Series, period: int = 5) -> pd.Series:
-    delta = close.diff()
-    gain = delta.clip(lower=0)
-    loss = -delta.clip(upper=0)
-    avg_gain = gain.ewm(alpha=1 / period, adjust=False, min_periods=period).mean()
-    avg_loss = loss.ewm(alpha=1 / period, adjust=False, min_periods=period).mean()
-    rs = avg_gain / avg_loss.replace(0, np.nan)
-    result = 100 - 100 / (1 + rs)
-    result = result.mask((avg_loss == 0) & (avg_gain > 0), 100)
-    result = result.mask((avg_loss == 0) & (avg_gain == 0), 50)
-    return result
+    """Wilder RSI seeded with the first period's simple average, matching Technical."""
+    values = close.to_numpy(dtype=float)
+    result = np.full(len(values), np.nan, dtype=float)
+    if len(values) <= period:
+        return pd.Series(result, index=close.index)
+    changes = np.diff(values)
+    gains = np.maximum(changes, 0.0)
+    losses = np.maximum(-changes, 0.0)
+    avg_gain = float(np.mean(gains[:period]))
+    avg_loss = float(np.mean(losses[:period]))
+
+    def to_rsi(gain: float, loss: float) -> float:
+        if gain == 0.0 and loss == 0.0:
+            return 50.0
+        if loss == 0.0:
+            return 100.0
+        if gain == 0.0:
+            return 0.0
+        relative_strength = gain / loss
+        return 100.0 - (100.0 / (1.0 + relative_strength))
+
+    result[period] = to_rsi(avg_gain, avg_loss)
+    for index in range(period + 1, len(values)):
+        change_index = index - 1
+        avg_gain = ((period - 1) * avg_gain + gains[change_index]) / period
+        avg_loss = ((period - 1) * avg_loss + losses[change_index]) / period
+        result[index] = to_rsi(avg_gain, avg_loss)
+    return pd.Series(result, index=close.index)
 
 
 def build_signal_history(prices: pd.DataFrame) -> pd.DataFrame:
