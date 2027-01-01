@@ -4,7 +4,7 @@ from ui_theme import apply_terminal_theme
 
 st.set_page_config(
     page_title="BTC Intelligence Terminal",
-    page_icon="₿",
+    page_icon="🟠",
     layout="wide",
     initial_sidebar_state="expanded",
 )
