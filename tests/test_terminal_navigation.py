@@ -44,6 +44,26 @@ class TerminalNavigationTests(unittest.TestCase):
             with self.subTest(target=target):
                 self.assertTrue((ROOT / target).is_file(), f"Missing overview module target: {target}")
 
+    def test_navigation_page_icons_use_emoji(self):
+        tree = ast.parse(APP_FILE.read_text(encoding="utf-8"), filename=str(APP_FILE))
+        page_calls = [
+            node for node in ast.walk(tree)
+            if isinstance(node, ast.Call)
+            and isinstance(node.func, ast.Attribute)
+            and isinstance(node.func.value, ast.Name)
+            and node.func.value.id == "st"
+            and node.func.attr == "Page"
+        ]
+        self.assertEqual(len(page_calls), 6)
+        supported_icons = {"📊", "📈", "🏦", "🔗", "⛏️", "🌐"}
+        actual_icons = {
+            keyword.value.value
+            for call in page_calls
+            for keyword in call.keywords
+            if keyword.arg == "icon" and isinstance(keyword.value, ast.Constant)
+        }
+        self.assertEqual(actual_icons, supported_icons)
+
     def test_application_and_page_sources_parse(self):
         source_files = [APP_FILE, *sorted(PAGES_DIR.glob("*.py"))]
         for path in source_files:
