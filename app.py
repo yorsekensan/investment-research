@@ -17,10 +17,11 @@ etf = st.Page("pages/etf.py", title="ETF Flows", icon="🏦")
 onchain = st.Page("pages/onchain.py", title="On-chain", icon="🔗")
 mining = st.Page("pages/mining.py", title="Mining", icon="⛏️")
 macro = st.Page("pages/macro.py", title="Macro & Liquidity", icon="🌐")
+backtest = st.Page("pages/backtest.py", title="Halving Cycle & Backtest", icon="🧪")
 
 # Flat navigation is predictable across Streamlit versions and screen sizes.
 navigation = st.navigation(
-    [overview, technical, etf, onchain, mining, macro],
+    [overview, technical, etf, onchain, mining, macro, backtest],
     position="sidebar",
 )
 navigation.run()

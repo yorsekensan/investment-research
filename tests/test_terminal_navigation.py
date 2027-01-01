@@ -54,8 +54,8 @@ class TerminalNavigationTests(unittest.TestCase):
             and node.func.value.id == "st"
             and node.func.attr == "Page"
         ]
-        self.assertEqual(len(page_calls), 6)
-        supported_icons = {"📊", "📈", "🏦", "🔗", "⛏️", "🌐"}
+        self.assertEqual(len(page_calls), 7)
+        supported_icons = {"📊", "📈", "🏦", "🔗", "⛏️", "🌐", "🧪"}
         actual_icons = {
             keyword.value.value
             for call in page_calls
