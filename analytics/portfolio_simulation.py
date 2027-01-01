@@ -80,7 +80,7 @@ def _metrics(curve: pd.DataFrame, trades: int, costs: float, invested_days: int,
         "time_in_btc_pct": float(invested_days / len(curve) * 100),
         "trade_count": int(trades),
         "estimated_cost_usd": float(costs),
-        "total_contributed_usd": float(contributed or initial_capital),
+        "total_contributed_usd": float(contributed),
         "money_weighted_irr_pct": float(_xirr(cashflows or []) * 100) if cashflows else np.nan,
     }
     return result
