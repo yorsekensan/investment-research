@@ -1,0 +1,49 @@
+import unittest
+
+import numpy as np
+import pandas as pd
+
+from analytics.halving_backtest import build_signal_history, summarize_signals
+
+
+def prices(count=1500):
+    time = pd.date_range("2012-01-01", periods=count, freq="D", tz="UTC")
+    close = 10 * np.exp(np.arange(count) * 0.001 + 0.08 * np.sin(np.arange(count) / 30))
+    return pd.DataFrame({"time": time, "close": close})
+
+
+class HalvingBacktestTests(unittest.TestCase):
+    def test_cycle_assignment_uses_halving_boundaries(self):
+        history = build_signal_history(prices(5000))
+        at_2012 = history.loc[history["time"] == pd.Timestamp("2012-11-28", tz="UTC")].iloc[0]
+        at_2016 = history.loc[history["time"] == pd.Timestamp("2016-07-09", tz="UTC")].iloc[0]
+        self.assertEqual(at_2012["halving_cycle"], "2012 cycle")
+        self.assertEqual(at_2016["halving_cycle"], "2016 cycle")
+        self.assertEqual(at_2012["cycle_day"], 0)
+
+    def test_future_returns_do_not_use_signal_close(self):
+        history = build_signal_history(prices(500))
+        index = 250
+        expected = history.loc[index + 31, "close"] / history.loc[index + 1, "close"] - 1
+        self.assertAlmostEqual(history.loc[index, "forward_return_30d"], expected)
+
+    def test_last_horizon_is_unavailable_without_future_data(self):
+        history = build_signal_history(prices(250))
+        self.assertTrue(history.tail(181)["forward_return_180d"].isna().all())
+
+    def test_summary_reports_sample_counts(self):
+        history = build_signal_history(prices(1500))
+        summary = summarize_signals(history)
+        self.assertIn("observations", summary.columns)
+        self.assertIn("buy_signals", summary.columns)
+        self.assertIn("buy_n_30d", summary.columns)
+
+    def test_invalid_price_is_rejected(self):
+        data = prices(300)
+        data.loc[0, "close"] = 0
+        with self.assertRaises(ValueError):
+            build_signal_history(data)
+
+
+if __name__ == "__main__":
+    unittest.main()
