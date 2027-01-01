@@ -30,8 +30,8 @@ class PortfolioSimulationTests(unittest.TestCase):
 
     def test_signal_executes_after_observation_not_same_close(self):
         curve, _, _ = run_portfolio_simulation(sample_history())
-        # BUY on row 250 executes at row 251, so exposure changes after signal close.
-        self.assertAlmostEqual(curve.loc[250, "Signal Strategy"], 10000.0)\n        self.assertNotAlmostEqual(curve.loc[251, "Signal Strategy"], 10000.0)
+        self.assertAlmostEqual(curve.loc[250, "Signal Strategy"], 10000.0)
+        self.assertNotAlmostEqual(curve.loc[251, "Signal Strategy"], 10000.0)
 
     def test_dca_uses_money_weighted_return_not_cagr(self):
         _, summary, _ = run_portfolio_simulation(sample_history())
