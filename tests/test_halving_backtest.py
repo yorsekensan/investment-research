@@ -15,8 +15,11 @@ def prices(count=1500):
 class HalvingBacktestTests(unittest.TestCase):
     def test_cycle_assignment_uses_halving_boundaries(self):
         history = build_signal_history(prices(5000))
+        pre_2012 = history.loc[history["time"] == pd.Timestamp("2012-11-27", tz="UTC")].iloc[0]
         at_2012 = history.loc[history["time"] == pd.Timestamp("2012-11-28", tz="UTC")].iloc[0]
         at_2016 = history.loc[history["time"] == pd.Timestamp("2016-07-09", tz="UTC")].iloc[0]
+        self.assertEqual(pre_2012["halving_cycle"], "2012 pre-halving")
+        self.assertEqual(pre_2012["cycle_day"], -1)
         self.assertEqual(at_2012["halving_cycle"], "2012 cycle")
         self.assertEqual(at_2016["halving_cycle"], "2016 cycle")
         self.assertEqual(at_2012["cycle_day"], 0)
@@ -37,6 +40,7 @@ class HalvingBacktestTests(unittest.TestCase):
         self.assertIn("observations", summary.columns)
         self.assertIn("buy_signals", summary.columns)
         self.assertIn("buy_n_30d", summary.columns)
+        self.assertIn("bull_pct", summary.columns)
 
     def test_invalid_price_is_rejected(self):
         data = prices(300)
