@@ -93,10 +93,15 @@ def fetch_mining_snapshot(
 
     diff_rows = []
     for index, row in enumerate(difficulties):
-        if not isinstance(row, dict) or "timestamp" not in row:
+        if not isinstance(row, dict):
             raise MempoolMiningError(f"Malformed difficulty row {index}.")
+        # mempool.space difficulty observations use `time`; accept `timestamp`
+        # as a compatibility alias for older/provider-variant payloads.
+        observed_at = row.get("time", row.get("timestamp"))
+        if observed_at is None:
+            raise MempoolMiningError(f"Difficulty row {index} has no time field.")
         diff_rows.append({
-            "time": _timestamp(row["timestamp"], f"difficulty[{index}].timestamp"),
+            "time": _timestamp(observed_at, f"difficulty[{index}].time"),
             "difficulty": _finite_number(row.get("difficulty"), f"difficulty[{index}].difficulty", nullable=False),
             "height": row.get("height"),
         })
