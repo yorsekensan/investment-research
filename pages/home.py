@@ -134,13 +134,30 @@ else:
         health_cols = st.columns(len(visible_sources), gap="medium")
         for column, (source_id, record) in zip(health_cols, visible_sources):
             with column:
-                status = str(record.get("status", "unknown")).upper()
-                column.metric(source_labels[source_id], status)
-                detail = record.get("message", "No diagnostic detail supplied.")
+                # Endpoint/schema health and observation freshness are separate facts.
+                # A healthy endpoint does not imply that its latest observation is current.
+                endpoint_status = str(record.get("status", "unknown")).upper()
+                column.metric("Endpoint / schema", endpoint_status)
+
                 observed = record.get("latest_observation_at")
                 if observed:
-                    detail += f" Latest observation: {observed}."
+                    try:
+                        observed_at = datetime.fromisoformat(observed.replace("Z", "+00:00"))
+                        observation_age = format_observation_age(observed_at)
+                    except (AttributeError, TypeError, ValueError):
+                        observation_age = "Invalid timestamp"
+                else:
+                    observation_age = "Not supplied"
+
+                column.metric("Latest observation age", observation_age)
+                detail = record.get("message", "No diagnostic detail supplied.")
+                if observed:
+                    detail += f" Observation timestamp: {observed} UTC."
                 st.caption(detail)
+        st.caption(
+            "Observation age is shown as a measurement, not a fresh/stale verdict. "
+            "Interpret it against each metric's reporting cadence; no universal cutoff is assumed."
+        )
     else:
         st.info("No currently monitored market-data sources are present in the latest snapshot.")
 
