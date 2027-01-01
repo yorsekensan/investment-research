@@ -88,28 +88,18 @@ try:
     st.plotly_chart(figure, use_container_width=True)
 
     with st.expander("Simulation assumptions and limitations", expanded=False):
-        st.markdown(
-            "- **Buy & Hold:** invest the initial capital at the first eligible daily close and hold BTC.
-"
-            "- **Monthly DCA:** contribute the selected USD amount on the first available observation of each calendar month and buy BTC.
-"
-            "- **Signal Strategy:** start in cash; BUY moves fully into BTC, REDUCE moves fully to cash, and WAIT preserves the previous position.
-"
-            "- **No look-ahead:** a signal calculated from completed close t is executed at the next available daily close, never at the signal close.
-"
-            "- **Costs:** fee and slippage are configurable and charged on each buy/sell notional. Defaults are illustrative assumptions, not verified exchange tariffs.
-"
-            "- **Price data:** Coin Metrics PriceUSD is a daily reference close, not exchange OHLCV. Execution price is therefore a close-based approximation.
-"
-            "- **Risk metrics:** Sharpe uses a 0% risk-free assumption; volatility and drawdown use daily marked-to-market portfolio values.
-"
-            "- **DCA:** money-weighted XIRR accounts for monthly contributions. It is not directly comparable to lump-sum CAGR without considering cash-flow timing.
-"
-            "- **Not included:** taxes, custody costs, funding, spread variation, market impact, intraday execution, partial fills, deposits for the signal strategy, or point-in-time ETF/macro/on-chain/mining histories.
-"
-            "- **Interpretation:** this is a first baseline simulation, not proof of future profitability. Strategy parameters are not optimized on the test period."
-        )
-
+        st.markdown("""
+- **Buy & Hold:** invest the initial capital at the first eligible daily close and hold BTC.
+- **Monthly DCA:** contribute the selected USD amount on the first available observation of each calendar month and buy BTC.
+- **Signal Strategy:** start in cash; BUY moves fully into BTC, REDUCE moves fully to cash, and WAIT preserves the previous position.
+- **No look-ahead:** a signal calculated from completed close t is executed at the next available daily close, never at the signal close.
+- **Costs:** fee and slippage are configurable and charged on each buy/sell notional. Defaults are illustrative assumptions, not verified exchange tariffs.
+- **Price data:** Coin Metrics PriceUSD is a daily reference close, not exchange OHLCV. Execution price is therefore a close-based approximation.
+- **Risk metrics:** Sharpe uses a 0% risk-free assumption; volatility and drawdown use daily marked-to-market portfolio values.
+- **DCA:** money-weighted XIRR accounts for monthly contributions. It is not directly comparable to lump-sum CAGR without considering cash-flow timing.
+- **Not included:** taxes, custody costs, funding, market impact, intraday execution, partial fills, deposits for the signal strategy, or point-in-time ETF/macro/on-chain/mining histories.
+- **Interpretation:** this is a first baseline simulation, not proof of future profitability. Strategy parameters are not optimized on the test period.
+""")
     st.divider()
     st.header("Halving-cycle signal diagnostics")
     cycle_summary = summarize_signals(history)
