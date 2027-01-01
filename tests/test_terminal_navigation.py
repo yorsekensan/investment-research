@@ -64,6 +64,22 @@ class TerminalNavigationTests(unittest.TestCase):
         }
         self.assertEqual(actual_icons, supported_icons)
 
+    def test_overview_separates_endpoint_health_from_observation_age(self):
+        home = PAGES_DIR / "home.py"
+        source = home.read_text(encoding="utf-8")
+        tree = ast.parse(source, filename=str(home))
+        string_constants = {
+            node.value for node in ast.walk(tree)
+            if isinstance(node, ast.Constant) and isinstance(node.value, str)
+        }
+        self.assertIn("Endpoint / schema", string_constants)
+        self.assertIn("Latest observation age", string_constants)
+        self.assertIn("format_observation_age", {
+            node.func.id for node in ast.walk(tree)
+            if isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
+        })
+        self.assertIn("no universal cutoff is assumed", source)
+
     def test_application_and_page_sources_parse(self):
         source_files = [APP_FILE, *sorted(PAGES_DIR.glob("*.py"))]
         for path in source_files:
