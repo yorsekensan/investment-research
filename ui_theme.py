@@ -54,8 +54,8 @@ def apply_terminal_theme() -> None:
             """
             <div class="btc-brand">
               <div class="btc-brand-mark">₿ / RESEARCH SYSTEM</div>
-              <div class="btc-brand-name">BTC INTELLIGENCE</div>
-              <div class="btc-brand-sub">Evidence · Context · Research</div>
+              <div class="btc-brand-name">BTC INTELLIGENCE TERMINAL</div>
+              <div class="btc-brand-sub">Bitcoin · Markets · Network · Liquidity</div>
             </div>
             """,
             unsafe_allow_html=True,
@@ -106,12 +106,12 @@ def apply_terminal_theme() -> None:
     .stApp { color: var(--btc-text); background: var(--btc-bg); }
     [data-testid="stHeader"] { background: var(--btc-bg); border-bottom: 1px solid var(--btc-line); }
     [data-testid="stToolbar"] { right: 1rem; }
-    [data-testid="stSidebar"] { background: var(--btc-panel); border-right: 1px solid var(--btc-line); }
+    [data-testid="stSidebar"] { background: var(--btc-panel); border-right: 1px solid var(--btc-line); box-shadow: 8px 0 30px rgba(0,0,0,.08); }
     [data-testid="stSidebar"] > div:first-child { padding-top: .8rem; }
     [data-testid="stSidebar"] [data-testid="stMarkdownContainer"] p { color: var(--btc-muted); }
     [data-testid="stSidebar"] [data-testid="stPageLink"] a { border-radius: 8px; padding: .5rem .65rem; margin: .1rem 0; }
-    [data-testid="stSidebar"] [data-testid="stPageLink"] a:hover { background: var(--btc-panel-soft); }
-    .block-container { max-width: 1460px; padding: 1.55rem 2rem 2.7rem; }
+    [data-testid="stSidebar"] [data-testid="stPageLink"] a:hover { background: var(--btc-panel-soft); }\n    [data-testid="stSidebarNav"] { padding-top: .35rem; }\n    [data-testid="stSidebarNav"] a { border-radius: 8px; margin: .16rem .25rem; min-height: 2.55rem; }\n    [data-testid="stSidebarNav"] a[aria-current="page"] { background: var(--btc-accent-soft); border-left: 3px solid var(--btc-accent); font-weight: 750; }
+    .block-container { max-width: 1540px; padding: 1.7rem 2.35rem 3rem; }
     h1, h2, h3 { color: var(--btc-text); letter-spacing: -.02em; line-height: 1.25; }
     h1 { font-size: clamp(1.65rem, 2.5vw, 2.15rem); font-weight: 680; margin-bottom: .4rem; }
     h2 { font-size: 1.32rem; font-weight: 650; margin-top: 1.35rem; }
@@ -125,7 +125,38 @@ def apply_terminal_theme() -> None:
     [data-testid="stMetricLabel"] p { color: var(--btc-muted); font-size: .72rem; letter-spacing: .045em; }
     [data-testid="stMetricValue"] { color: var(--btc-text); font-size: clamp(1.08rem, 1.8vw, 1.5rem); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
     [data-testid="stMetricDelta"] { font-size: .78rem; }
-    [data-testid="stAlert"] { border-radius: 9px; }
+    [data-testid="stAlert"] { border-radius: 9px; border: 1px solid var(--btc-line); }
+    [data-testid="stMain"] { background: var(--btc-bg); }
+    [data-testid="stMainBlockContainer"] { padding-top: 1.7rem; }
+    [data-testid="stVerticalBlock"] > [data-testid="stElementContainer"] { min-width: 0; }
+    [data-testid="stPlotlyChart"] iframe { border-radius: 11px; }
+    [data-testid="stDataFrame"] { background: var(--btc-panel); }
+    .stButton > button, .stDownloadButton > button {
+      border: 1px solid var(--btc-line); border-radius: 8px; min-height: 2.55rem;
+      font-weight: 650; transition: background .15s ease, border-color .15s ease;
+    }
+    .stButton > button:hover, .stDownloadButton > button:hover {
+      border-color: var(--btc-accent); color: var(--btc-accent);
+    }
+    [data-testid="stPageLink"] a {
+      border: 1px solid var(--btc-line); border-radius: 8px; background: var(--btc-panel);
+      min-height: 2.45rem; font-weight: 650; transition: border-color .15s ease, background .15s ease;
+    }
+    [data-testid="stPageLink"] a:hover { border-color: var(--btc-accent); background: var(--btc-accent-soft); }
+    [data-testid="stRadio"] [role="radiogroup"] { gap: .35rem; }
+    [data-testid="stRadio"] label {
+      border: 1px solid var(--btc-line); border-radius: 7px; padding: .35rem .65rem;
+      background: var(--btc-panel); margin: 0;
+    }
+    [data-testid="stRadio"] label:has(input:checked) {
+      border-color: var(--btc-accent); background: var(--btc-accent-soft);
+    }
+    [data-testid="stSelectbox"] label, [data-testid="stRadio"] > label {
+      color: var(--btc-muted); font-size: .76rem; font-weight: 700;
+    }
+    [data-testid="stExpander"] summary:hover { color: var(--btc-accent); }
+    hr { border-color: var(--btc-line); opacity: .8; }
+    
     [data-testid="stExpander"] { background: var(--btc-panel); border: 1px solid var(--btc-line); border-radius: 9px; }
     [data-testid="stExpander"] summary { min-height: 2.8rem; }
     [data-testid="stDataFrame"], [data-testid="stTable"] { max-width: 100%; border: 1px solid var(--btc-line); border-radius: 9px; overflow: hidden; }
@@ -139,13 +170,13 @@ def apply_terminal_theme() -> None:
     .btc-brand-name { color: var(--btc-text); font-size: 1.02rem; font-weight: 760; letter-spacing: -.02em; margin-top: .25rem; }
     .btc-brand-sub { color: var(--btc-muted); font-size: .66rem; letter-spacing: .08em; margin-top: .22rem; }
     .btc-eyebrow, .btc-section-label { color: var(--btc-accent); font-size: .68rem; font-weight: 760; letter-spacing: .12em; }
-    .btc-hero { background: var(--btc-hero); border: 1px solid var(--btc-line); border-radius: 12px; padding: 1.35rem 1.5rem; margin: .1rem 0 1.1rem; }
+    .btc-hero { background: linear-gradient(115deg, var(--btc-hero), var(--btc-panel)); border: 1px solid var(--btc-line); border-radius: 14px; padding: 1.65rem 1.8rem; margin: .1rem 0 1.35rem; box-shadow: 0 10px 32px rgba(0,0,0,.08); }
     .btc-hero h1 { font-size: clamp(1.7rem, 3vw, 2.25rem); line-height: 1.15; margin: .3rem 0 .55rem; }
     .btc-hero-copy { color: var(--btc-muted); max-width: 780px; font-size: .94rem; line-height: 1.62; }
     .btc-chip-row { display:flex; flex-wrap:wrap; gap:.42rem; margin-top:.9rem; }
     .btc-chip { border: 1px solid var(--btc-line); background: var(--btc-panel); border-radius: 6px; padding: .24rem .5rem; color: var(--btc-muted); font-size: .64rem; font-weight: 700; letter-spacing: .045em; }
     .btc-section-label { color: var(--btc-muted); margin: 1.15rem 0 .65rem; }
-    .btc-module { min-height: 128px; height: 100%; padding: .95rem; background: var(--btc-panel); border: 1px solid var(--btc-line); border-radius: 10px; }
+    .btc-module { min-height: 128px; height: 100%; padding: 1.05rem; background: var(--btc-panel); border: 1px solid var(--btc-line); border-radius: 11px; box-shadow: 0 5px 18px rgba(0,0,0,.045); transition: border-color .15s ease, transform .15s ease; }\n    .btc-module:hover { border-color: var(--btc-accent); transform: translateY(-2px); }
     .btc-module-top { display:flex; align-items:flex-start; justify-content:space-between; gap:.5rem; margin-bottom:.6rem; }
     .btc-module-name { color:var(--btc-text); font-weight:700; font-size:.91rem; }
     .btc-module-status { color:var(--btc-accent); font-size:.62rem; font-weight:780; letter-spacing:.055em; text-align:right; }

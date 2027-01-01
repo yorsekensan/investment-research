@@ -12,7 +12,7 @@ from data_providers.freshness import format_observation_age
 st.markdown(
     """
     <div class="btc-hero">
-      <div class="btc-eyebrow">Bitcoin research workspace / 01</div>
+      <div class="btc-eyebrow">BITCOIN MARKET INTELLIGENCE / LIVE RESEARCH TERMINAL</div>
       <h1>BTC Intelligence Terminal</h1>
       <div class="btc-hero-copy">
         A structured view of Bitcoin market behaviour, institutional demand,
@@ -71,19 +71,19 @@ except MarketDataError as exc:
     st.warning(f"BTC daily snapshot unavailable: {exc}")
     st.caption("No substitute or stale value is presented as live data.")
 
-st.markdown('<div class="btc-section-label">Research coverage / module status</div>', unsafe_allow_html=True)
+st.markdown('<div class="btc-section-label">TERMINAL MODULES</div>', unsafe_allow_html=True)
 
 modules = [
-    ("Technical", "READY", "ready", "MA 50/200 · EMA 13/21 · Stochastic RSI 5,3,3. Completed-candle calculations from BTC spot market data."),
-    ("ETF flows", "ACCESS GATED", "build", "CryptoETF live flow and private archive are ready in code, but data stays disabled until private app access and permitted use are confirmed."),
-    ("On-chain", "CONNECTED", "ready", "Daily active-address observations from Coin Metrics Community. Address counts are not counts of unique people."),
-    ("Mining", "RETRY / DIAGNOSTICS", "build", "Coin Metrics daily HashRate is integrated. Refresh and inspect the provider error if observations are unavailable."),
-    ("Macro & liquidity", "FRED CONFIG REQUIRED", "build", "Separate Fed balance-sheet, reserve, Treasury-yield and broad-dollar series. Requires FRED API key and private-use gate."),
-    ("Research notes", "EXPORT READY", "ready", "Structured evidence notes can be composed and downloaded as Markdown; session drafts are not stored server-side."),
+    ("Technical", "INTEGRATED", "ready", "MA 50/200 · EMA 13/21 · Stochastic RSI 5,3,3. Completed-candle calculations from BTC spot market data.", "pages/technical.py"),
+    ("ETF flows", "ACCESS GATED", "build", "CryptoETF live flow and private archive require confirmed permitted use and approved-user-only app access.", "pages/etf.py"),
+    ("On-chain", "INTEGRATED", "ready", "Daily active-address observations from Coin Metrics Community. Addresses are not unique people or investors.", "pages/onchain.py"),
+    ("Mining", "INTEGRATED", "ready", "Daily network HashRate from Coin Metrics Community. Difficulty and miner-economics metrics remain unavailable.", "pages/mining.py"),
+    ("Macro & liquidity", "OPTIONAL CONFIG", "build", "FRED series require an API key plus confirmed personal-use and private-app conditions.", "pages/macro.py"),
 ]
 
+st.caption("Module labels describe implementation/configuration state, not whether a provider is live right now. Operational data-source health is shown separately below.")
 cols = st.columns(3, gap="medium")
-for index, (name, status, status_class, description) in enumerate(modules):
+for index, (name, status, status_class, description, page_path) in enumerate(modules):
     with cols[index % 3]:
         st.markdown(
             f"""
@@ -97,6 +97,7 @@ for index, (name, status, status_class, description) in enumerate(modules):
             """,
             unsafe_allow_html=True,
         )
+        st.page_link(page_path, label=f"Open {name}", icon="↗", use_container_width=True)
 
 
 st.markdown('<div class="btc-section-label">Operational data-source health</div>', unsafe_allow_html=True)
