@@ -10,10 +10,10 @@ import pandas as pd
 
 
 def _validate_history(history: pd.DataFrame) -> pd.DataFrame:
-    required = {"time", "close", "action"}
+    required = {"time", "close", "action", "ma_200", "ema_13", "ema_21", "stoch_rsi_k"}
     if not required.issubset(history.columns):
         raise ValueError(f"history must contain {sorted(required)}")
-    data = history[["time", "close", "action"]].copy()
+    data = history[["time", "close", "action", "ma_200", "ema_13", "ema_21", "stoch_rsi_k"]].copy()
     data["time"] = pd.to_datetime(data["time"], utc=True, errors="coerce")
     data["close"] = pd.to_numeric(data["close"], errors="coerce")
     if data[["time", "close", "action"]].isna().any().any():
@@ -185,10 +185,10 @@ def run_portfolio_simulation(
     ):
         metrics[name] = _metrics(
             pd.DataFrame({"time": curve["time"], "nav": curve[name]}),
-            trades[name], costs[name], exposure[name], initial, contributed, flows,
+            trades[name], costs[name], exposure[name], initial, contributed, strategy_flows[name],
         )
     summary = pd.DataFrame(metrics).T.reset_index(names="strategy")
-    assumptions = {
+    # DCA has external monthly cash flows: report XIRR, not a misleading CAGR or simple total return.\n    summary.loc[summary["strategy"] == "Monthly DCA", ["total_return_pct", "cagr_pct"]] = np.nan\n    assumptions = {
         "start": dates.iloc[0], "end": dates.iloc[-1], "observations": len(curve),
         "fee_bps_per_side": fee_bps, "slippage_bps_per_side": slippage_bps,
         "combined_cost_bps_per_side": fee_bps + slippage_bps,
