@@ -40,8 +40,8 @@ try:
         "the table reports positive-return percentage and average return so the direction is explicit."
     )
 
-    st.subheader("Cycle phase breakdown")
-    phase_summary = summarize_signals(history[history["halving_cycle"] != "Pre-2012 / unclassified"], "cycle_phase")
+    st.subheader("Cycle phase breakdown (including pre-halving year)")
+    phase_summary = summarize_signals(history[history["halving_cycle"] != "Outside halving study"], "cycle_phase")
     st.dataframe(phase_summary, use_container_width=True, hide_index=True)
 
     st.subheader("BTC price and historical signals")
