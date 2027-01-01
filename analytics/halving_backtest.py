@@ -1,0 +1,103 @@
+"""BTC close-based signal validation and halving-cycle analysis.
+
+Signals are calculated at UTC daily close and evaluated from the following
+observation onward. This is a research diagnostic, not a live trading system.
+"""
+from __future__ import annotations
+
+import numpy as np
+import pandas as pd
+
+HALVINGS = [
+    ("2012 halving", "2012-11-28"),
+    ("2016 halving", "2016-07-09"),
+    ("2020 halving", "2020-05-11"),
+    ("2024 halving", "2024-04-20"),
+]
+
+
+def _rsi_wilder(close: pd.Series, period: int = 5) -> pd.Series:
+    delta = close.diff()
+    gain = delta.clip(lower=0)
+    loss = -delta.clip(upper=0)
+    avg_gain = gain.ewm(alpha=1 / period, adjust=False, min_periods=period).mean()
+    avg_loss = loss.ewm(alpha=1 / period, adjust=False, min_periods=period).mean()
+    rs = avg_gain / avg_loss.replace(0, np.nan)
+    result = 100 - 100 / (1 + rs)
+    result = result.mask((avg_loss == 0) & (avg_gain > 0), 100)
+    result = result.mask((avg_loss == 0) & (avg_gain == 0), 50)
+    return result
+
+
+def build_signal_history(prices: pd.DataFrame) -> pd.DataFrame:
+    """Build transparent Bull/Bear/Neutral and Buy/Wait/Reduce observations."""
+    if not {"time", "close"}.issubset(prices.columns):
+        raise ValueError("prices must contain time and close columns.")
+    data = prices[["time", "close"]].copy()
+    data["time"] = pd.to_datetime(data["time"], utc=True, errors="coerce")
+    data["close"] = pd.to_numeric(data["close"], errors="coerce")
+    data = data.dropna().sort_values("time").drop_duplicates("time").reset_index(drop=True)
+    if (data["close"] <= 0).any():
+        raise ValueError("BTC close prices must be positive.")
+    close = data["close"]
+    data["ma_50"] = close.rolling(50, min_periods=50).mean()
+    data["ma_200"] = close.rolling(200, min_periods=200).mean()
+    data["ema_13"] = close.ewm(span=13, adjust=False, min_periods=13).mean()
+    data["ema_21"] = close.ewm(span=21, adjust=False, min_periods=21).mean()
+    rsi = _rsi_wilder(close, 5)
+    low = rsi.rolling(5, min_periods=5).min()
+    high = rsi.rolling(5, min_periods=5).max()
+    raw = ((rsi - low) / (high - low).replace(0, np.nan)) * 100
+    data["stoch_rsi_k"] = raw.rolling(3, min_periods=3).mean()
+    data["stoch_rsi_d"] = data["stoch_rsi_k"].rolling(3, min_periods=3).mean()
+
+    bull = (close > data["ma_200"]) & (data["ma_50"] > data["ma_200"])
+    bear = (close < data["ma_200"]) & (data["ma_50"] < data["ma_200"])
+    data["regime"] = np.select([bull, bear], ["Bull", "Bear"], default="Neutral")
+    k = data["stoch_rsi_k"]
+    buy_cross = (k > 20) & (k.shift(1) <= 20)
+    sell_cross = (k < 80) & (k.shift(1) >= 80)
+    data["action"] = np.select(
+        [bull & (data["ema_13"] > data["ema_21"]) & buy_cross,
+         bear & (data["ema_13"] < data["ema_21"]) & sell_cross],
+        ["BUY", "REDUCE"], default="WAIT"
+    )
+    # Evaluate from next daily observation, never the signal's own closing price.
+    for horizon in (30, 90, 180):
+        data[f"forward_return_{horizon}d"] = close.shift(-(horizon + 1)) / close.shift(-1) - 1
+    data["halving_cycle"] = "Pre-2012 / unclassified"
+    data["cycle_day"] = np.nan
+    for index, (label, start) in enumerate(HALVINGS):
+        start_ts = pd.Timestamp(start, tz="UTC")
+        end_ts = pd.Timestamp(HALVINGS[index + 1][1], tz="UTC") if index + 1 < len(HALVINGS) else pd.Timestamp.max.tz_localize("UTC")
+        mask = (data["time"] >= start_ts) & (data["time"] < end_ts)
+        data.loc[mask, "halving_cycle"] = label.replace(" halving", "") + " cycle"
+        data.loc[mask, "cycle_day"] = (data.loc[mask, "time"] - start_ts).dt.days
+    data["cycle_phase"] = "Outside halving cycles"
+    day = data["cycle_day"]
+    data.loc[day.between(0, 364), "cycle_phase"] = "Post-halving (0–364d)"
+    data.loc[day.between(365, 899), "cycle_phase"] = "Expansion (365–899d)"
+    data.loc[day >= 900, "cycle_phase"] = "Late cycle (900d+)"
+    return data
+
+
+def summarize_signals(history: pd.DataFrame, group_by: str = "halving_cycle") -> pd.DataFrame:
+    """Summarize BUY/REDUCE signal outcomes by cycle; count and sample size included."""
+    rows = []
+    for label, group in history.groupby(group_by, sort=False):
+        eligible = group[group["action"].isin(["BUY", "REDUCE"])]
+        record = {group_by: label, "observations": len(group)}
+        for action in ("BUY", "REDUCE"):
+            selected = eligible[eligible["action"] == action]
+            record[f"{action.lower()}_signals"] = len(selected)
+            for horizon in (30, 90, 180):
+                outcomes = selected[f"forward_return_{horizon}d"].dropna()
+                record[f"{action.lower()}_positive_{horizon}d_pct"] = (
+                    float((outcomes > 0).mean() * 100) if len(outcomes) else np.nan
+                )
+                record[f"{action.lower()}_avg_return_{horizon}d_pct"] = (
+                    float(outcomes.mean() * 100) if len(outcomes) else np.nan
+                )
+                record[f"{action.lower()}_n_{horizon}d"] = len(outcomes)
+        rows.append(record)
+    return pd.DataFrame(rows)
