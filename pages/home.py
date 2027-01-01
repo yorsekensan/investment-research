@@ -75,10 +75,10 @@ st.markdown('<div class="btc-section-label">TERMINAL MODULES</div>', unsafe_allo
 
 modules = [
     ("Technical", "INTEGRATED", "ready", "MA 50/200 · EMA 13/21 · Stochastic RSI 5,3,3. Completed-candle calculations from BTC spot market data.", "pages/technical.py"),
-    ("ETF flows", "ACCESS GATED", "build", "CryptoETF live flow and private archive require confirmed permitted use and approved-user-only app access.", "pages/etf.py"),
+    ("ETF flows", "PLAN REQUIRED", "build", "CryptoETF API key plus a plan that permits this app's current visibility. Free-plan use requires private access.", "pages/etf.py"),
     ("On-chain", "INTEGRATED", "ready", "Daily active-address observations from Coin Metrics Community. Addresses are not unique people or investors.", "pages/onchain.py"),
-    ("Mining", "INTEGRATED", "ready", "Daily network HashRate from Coin Metrics Community. Difficulty and miner-economics metrics remain unavailable.", "pages/mining.py"),
-    ("Macro & liquidity", "OPTIONAL CONFIG", "build", "FRED series require an API key plus confirmed personal-use and private-app conditions.", "pages/macro.py"),
+    ("Mining", "INTEGRATED", "ready", "Network hashrate and protocol difficulty history from mempool.space public REST API.", "pages/mining.py"),
+    ("Macro & liquidity", "API KEY REQUIRED", "build", "FRED macro series require a valid FRED_API_KEY in Streamlit Secrets.", "pages/macro.py"),
 ]
 
 st.caption("Module labels describe implementation/configuration state, not whether a provider is live right now. Operational data-source health is shown separately below.")

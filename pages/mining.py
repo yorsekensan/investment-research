@@ -1,98 +1,114 @@
 """Bitcoin mining and network-security metrics."""
-import pandas as pd
 import plotly.express as px
 import streamlit as st
 
-from data_providers.coinmetrics_community import (
-    CoinMetricsDataError,
-    SUPPORTED_BTC_METRICS,
-    fetch_btc_network_metrics,
-)
 from data_providers.freshness import format_observation_age
-
+from data_providers.mempool_mining import (
+    MempoolMiningError,
+    WINDOWS,
+    fetch_mining_snapshot,
+)
 
 st.title("Mining Economics")
-st.caption("Network hash rate, protocol difficulty and miner economics — with estimated and unavailable data kept distinct.")
+st.caption("Bitcoin network hashrate and protocol difficulty. Network estimates are distinct from miner profitability.")
 
-
-@st.cache_data(ttl=21600, show_spinner=False)
-def load_hashrate_snapshot():
-    return fetch_btc_network_metrics(metrics=("HashRate",), limit=365)
-
-
+window = st.selectbox(
+    "History window",
+    WINDOWS,
+    index=3,
+    format_func=lambda value: {"1m": "1 month", "3m": "3 months", "6m": "6 months", "1y": "1 year", "2y": "2 years", "3y": "3 years"}[value],
+    key="mining_history_window",
+)
 if st.button("Refresh mining data", key="refresh_mining_data"):
-    load_hashrate_snapshot.clear()
+    st.cache_data.clear()
+
+@st.cache_data(ttl=1800, show_spinner=False)
+def load_mining_snapshot(selected_window: str):
+    return fetch_mining_snapshot(window=selected_window)
 
 try:
-    with st.spinner("Fetching verified daily BTC hashrate observations..."):
-        snapshot = load_hashrate_snapshot()
+    with st.spinner("Loading Bitcoin network mining history..."):
+        snapshot = load_mining_snapshot(window)
     data = snapshot.data.copy()
-    valid = data.dropna(subset=["HashRate"]).copy()
-    latest_valid_at = (
-        valid["time"].iloc[-1].to_pydatetime() if not valid.empty
-        else snapshot.latest_observation_at
-    )
-    st.caption(
-        f"Source: **{snapshot.source}** · Asset: **BTC** · Frequency: **Daily** · "
-        f"Retrieved: {snapshot.retrieved_at:%Y-%m-%d %H:%M UTC}"
-    )
-    st.caption(
-        f"Latest non-null provider observation: **{latest_valid_at:%Y-%m-%d %H:%M UTC}** · "
-        f"Observation age: **{format_observation_age(latest_valid_at)}**. "
-        "Observation time and retrieval time are different."
-    )
-    st.markdown(
-        "Source: Coin Metrics Community API · "
-        "[Community data terms and scope](https://github.com/coinmetrics/product-docs/blob/master/docs/packages/coin-metrics-community-data.md). "
-        "No API key is required for this Community metric."
-    )
-    if valid.empty:
-        st.warning("No valid daily BTC hashrate observations are currently available.")
-    else:
-        valid["HashRate_EH_s"] = valid["HashRate"] / 1e18
-        latest = valid.iloc[-1]
-        left, middle, right = st.columns(3)
-        left.metric("Mean network hashrate", f"{latest['HashRate_EH_s']:,.2f} EH/s")
-        middle.metric("Latest observation", f"{latest['time']:%Y-%m-%d}")
-        right.metric("Valid daily points", f"{len(valid):,}")
-        fig = px.line(
-            valid, x="time", y="HashRate_EH_s",
-            title="Estimated Bitcoin network hashrate",
-            labels={"time": "Observation date (UTC)", "HashRate_EH_s": "Mean hashrate (EH/s)"},
-        )
-        fig.update_layout(height=360, margin=dict(l=12, r=12, t=52, b=16), autosize=True)
-        st.plotly_chart(fig, use_container_width=True, config={"responsive": True, "displayModeBar": False})
+    latest = data.iloc[-1]
+    latest_at = latest["time"].to_pydatetime()
 
-    with st.expander("Metric definition and interpretation", expanded=False):
-        st.markdown(
-            f"**Mean Hash Rate (HashRate)**\n\n{SUPPORTED_BTC_METRICS['HashRate']['description']}\n\n"
-            "- What it measures: an estimate of the network's average computational work rate over the daily interval. It is not a direct reading from every miner's hardware.\n"
-            "- How to read it: use the trend over weeks and months as network-security and mining-activity context. Short windows are noisy because block discovery is probabilistic.\n"
-            "- What it does not tell us: hash rate alone does not reveal miner profit, electricity cost, fleet efficiency, debt, hedging or cash-flow pressure. It is not a buy/sell signal.\n"
-            "- Thresholds: no universal bullish/bearish cutoff; compare with its own history and difficulty changes."
-        )
-    st.subheader("Metrics not yet available")
-    st.info(
-        "**Network difficulty / next adjustment:** not integrated. Coin Metrics' current coverage catalogue "
-        "lists BTC DiffMean as Pro coverage rather than Community coverage. "
-        "[Check current metric coverage](https://coverage.coinmetrics.io/asset-metrics/DiffMean)."
+    st.caption(
+        f"Source: **{snapshot.source}** · Asset: **BTC** · "
+        f"Retrieved: **{snapshot.retrieved_at:%Y-%m-%d %H:%M UTC}**"
     )
-    st.info(
-        "**Hashprice, miner revenue, Puell Multiple and miner reserves:** unavailable in this release. "
-        "We will not infer profitability from hashrate or combine unrelated estimates into a synthetic score."
+    st.caption(
+        f"Latest historical hashrate observation: **{latest_at:%Y-%m-%d %H:%M UTC}** · "
+        f"Observation age: **{format_observation_age(latest_at)}**."
     )
-    with st.expander("Source-selection notes"):
-        st.markdown(
-            "- Coin Metrics Community HashRate is used because the existing adapter already verifies BTC daily coverage.\n"
-            "- Coin Metrics DiffMean is not included in the Community coverage listing at review time; the paid tier is not used.\n"
-            "- Mempool.space documents public hashrate and difficulty-adjustment endpoints, but its REST documentation warns about rate limits and does not itself grant a clear data-retention/reuse licence. We are not archiving those responses without explicit permission.\n"
-            "- Blockchain.com exposes historical difficulty data, but its API terms restrict copying, storage and caching except within the agreement's permitted use. It is not selected as an archival source."
+
+    current_hashrate = snapshot.current_hashrate_hs
+    current_difficulty = snapshot.current_difficulty
+    left, middle, right = st.columns(3)
+    left.metric(
+        "Current network hashrate",
+        f"{current_hashrate / 1e18:,.2f} EH/s" if current_hashrate is not None else "Unavailable",
+    )
+    middle.metric(
+        "Current difficulty",
+        f"{current_difficulty / 1e12:,.2f} T" if current_difficulty is not None else "Unavailable",
+    )
+    right.metric("Historical daily points", f"{len(data):,}")
+
+    data["HashRate_EH_s"] = data["HashRate"] / 1e18
+    fig = px.line(
+        data,
+        x="time",
+        y="HashRate_EH_s",
+        title="Estimated Bitcoin network hashrate",
+        labels={"time": "Observation date (UTC)", "HashRate_EH_s": "Mean hashrate (EH/s)"},
+    )
+    fig.update_layout(height=360, margin=dict(l=12, r=12, t=52, b=16), autosize=True)
+    st.plotly_chart(fig, use_container_width=True, config={"responsive": True, "displayModeBar": False})
+
+    st.subheader("Network difficulty")
+    if snapshot.difficulty.empty:
+        st.info("No difficulty adjustment observations were returned for this window.")
+    else:
+        diff = snapshot.difficulty.copy()
+        diff["difficulty_T"] = diff["difficulty"] / 1e12
+        latest_diff = diff.iloc[-1]
+        st.metric("Latest recorded difficulty", f"{latest_diff['difficulty_T']:,.2f} T")
+        diff_fig = px.line(
+            diff,
+            x="time",
+            y="difficulty_T",
+            title="Bitcoin difficulty adjustment history",
+            labels={"time": "Adjustment timestamp (UTC)", "difficulty_T": "Difficulty (trillions)"},
+            markers=True,
         )
-    with st.expander("Latest daily observations", expanded=False):
-        st.dataframe(valid.tail(30), use_container_width=True, hide_index=True)
-except CoinMetricsDataError as exc:
-    st.error(f"BTC mining data is currently unavailable: {exc}")
-    st.info("The adapter is configured for Coin Metrics Community BTC HashRate (daily). No substitute or paid-tier data is displayed. Use Refresh mining data to retry after a transient provider error.")
-    st.caption("If the error persists, the exact provider response above is the diagnostic needed to distinguish outage, coverage or schema changes.")
-except (ValueError, KeyError, TypeError) as exc:
+        diff_fig.update_layout(height=320, margin=dict(l=12, r=12, t=52, b=16), autosize=True)
+        st.plotly_chart(diff_fig, use_container_width=True, config={"responsive": True, "displayModeBar": False})
+        st.dataframe(
+            diff.tail(20).rename(columns={"time": "Adjustment time (UTC)", "difficulty_T": "Difficulty (T)", "height": "Block height"}),
+            use_container_width=True,
+            hide_index=True,
+        )
+
+    with st.expander("Metric definitions and interpretation"):
+        st.markdown(
+            "**Hashrate**\n\n"
+            "- Measures estimated computational work per second across the Bitcoin network.\n"
+            "- Higher sustained hashrate generally means more aggregate mining work, but it is not a direct miner-profitability measure.\n"
+            "- Short-term estimates are noisy; compare multi-week and multi-month trends.\n\n"
+            "**Difficulty**\n\n"
+            "- Protocol parameter adjusted every 2,016 blocks to target an average 10-minute block interval.\n"
+            "- It adjusts mining competition, not the market price or miner profit directly.\n"
+            "- No universal bullish/bearish threshold; interpret changes alongside hashrate, BTC price, fees, and energy economics.\n\n"
+            "**Source and units:** mempool.space public REST API. Hashrate is converted from hashes/second to exahashes/second (EH/s); difficulty is displayed in trillions."
+        )
+    st.caption(
+        "Hashrate is an estimate and difficulty is a protocol value. Neither reveals individual miner costs, "
+        "debt, hedging, machine efficiency or realized margins. Hashprice, miner revenue, Puell Multiple "
+        "and miner reserves are not included in this release."
+    )
+except MempoolMiningError as exc:
+    st.error(f"Bitcoin mining data unavailable: {exc}")
+    st.info("The page now uses mempool.space for hashrate and difficulty. Retry later if the public endpoint is temporarily unavailable.")
+except (ValueError, KeyError, TypeError, IndexError) as exc:
     st.error(f"Unable to render mining data safely: {exc}")
