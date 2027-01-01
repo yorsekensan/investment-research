@@ -7,6 +7,7 @@ execution simulation. Attribution and coverage are surfaced by the UI.
 from __future__ import annotations
 
 from datetime import datetime, timezone
+import numpy as np
 from urllib.parse import urlparse
 
 import pandas as pd
@@ -40,7 +41,6 @@ def fetch_btc_price_history(
         "page_size": 10000,
     }
     rows: list[dict] = []
-    retrieved_at = datetime.now(timezone.utc)
     try:
         while url:
             response = client.get(url, params=params if "?" not in url else None, timeout=timeout)
@@ -69,9 +69,14 @@ def fetch_btc_price_history(
         raise HistoricalPriceError("Coin Metrics response does not contain time and PriceUSD.")
     frame["time"] = pd.to_datetime(frame["time"], utc=True, errors="coerce")
     frame["close"] = pd.to_numeric(frame["PriceUSD"], errors="coerce")
-    frame = frame.dropna(subset=["time", "close"])
-    frame = frame.loc[frame["close"] > 0, ["time", "close"]]
-    frame = frame.drop_duplicates("time").sort_values("time").reset_index(drop=True)
+    if frame[["time", "close"]].isna().any().any():
+        raise HistoricalPriceError("Coin Metrics returned invalid or missing timestamps/prices.")
+    if not np.isfinite(frame["close"].to_numpy(dtype=float)).all() or (frame["close"] <= 0).any():
+        raise HistoricalPriceError("Coin Metrics returned non-finite or non-positive BTC prices.")
+    frame = frame[["time", "close"]].sort_values("time").reset_index(drop=True)
+    if frame["time"].duplicated().any():
+        raise HistoricalPriceError("Coin Metrics returned duplicate daily timestamps.")
     if frame.empty:
-        raise HistoricalPriceError("No valid positive BTC prices remained after validation.")
+        raise HistoricalPriceError("No valid BTC prices remained after validation.")
+    retrieved_at = datetime.now(timezone.utc)
     return frame, retrieved_at
