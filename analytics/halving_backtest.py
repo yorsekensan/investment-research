@@ -83,16 +83,21 @@ def build_signal_history(prices: pd.DataFrame) -> pd.DataFrame:
     # Evaluate from next daily observation, never the signal's own closing price.
     for horizon in (30, 90, 180):
         data[f"forward_return_{horizon}d"] = close.shift(-(horizon + 1)) / close.shift(-1) - 1
-    data["halving_cycle"] = "Pre-2012 / unclassified"
+    data["halving_cycle"] = "Outside halving study"
     data["cycle_day"] = np.nan
     for index, (label, start) in enumerate(HALVINGS):
         start_ts = pd.Timestamp(start, tz="UTC")
         end_ts = pd.Timestamp(HALVINGS[index + 1][1], tz="UTC") if index + 1 < len(HALVINGS) else pd.Timestamp.max.tz_localize("UTC")
-        mask = (data["time"] >= start_ts) & (data["time"] < end_ts)
-        data.loc[mask, "halving_cycle"] = label.replace(" halving", "") + " cycle"
-        data.loc[mask, "cycle_day"] = (data.loc[mask, "time"] - start_ts).dt.days
-    data["cycle_phase"] = "Outside halving cycles"
+        cycle_name = label.replace(" halving", "")
+        pre_mask = (data["time"] >= start_ts - pd.Timedelta(days=365)) & (data["time"] < start_ts)
+        cycle_mask = (data["time"] >= start_ts) & (data["time"] < end_ts)
+        data.loc[pre_mask, "halving_cycle"] = cycle_name + " pre-halving"
+        data.loc[pre_mask, "cycle_day"] = (data.loc[pre_mask, "time"] - start_ts).dt.days
+        data.loc[cycle_mask, "halving_cycle"] = cycle_name + " cycle"
+        data.loc[cycle_mask, "cycle_day"] = (data.loc[cycle_mask, "time"] - start_ts).dt.days
+    data["cycle_phase"] = "Outside halving study"
     day = data["cycle_day"]
+    data.loc[day.between(-365, -1), "cycle_phase"] = "Pre-halving (-365 to -1d)"
     data.loc[day.between(0, 364), "cycle_phase"] = "Post-halving (0–364d)"
     data.loc[day.between(365, 899), "cycle_phase"] = "Expansion (365–899d)"
     data.loc[day >= 900, "cycle_phase"] = "Late cycle (900d+)"
@@ -105,6 +110,10 @@ def summarize_signals(history: pd.DataFrame, group_by: str = "halving_cycle") ->
     for label, group in history.groupby(group_by, sort=False):
         eligible = group[group["action"].isin(["BUY", "REDUCE"])]
         record = {group_by: label, "observations": len(group)}
+        for regime in ("Bull", "Bear", "Neutral"):
+            count = int((group["regime"] == regime).sum())
+            record[f"{regime.lower()}_days"] = count
+            record[f"{regime.lower()}_pct"] = float(count / len(group) * 100) if len(group) else np.nan
         for action in ("BUY", "REDUCE"):
             selected = eligible[eligible["action"] == action]
             record[f"{action.lower()}_signals"] = len(selected)
