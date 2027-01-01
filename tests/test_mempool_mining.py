@@ -25,7 +25,7 @@ class MempoolMiningTests(unittest.TestCase):
                 {"timestamp": 1767312000, "avgHashrate": 8.3e20},
             ],
             "difficulty": [
-                {"timestamp": 1767000000, "difficulty": 1.1e14, "height": 900000},
+                {"time": 1767000000, "difficulty": 1.1e14, "height": 900000},
             ],
             "currentHashrate": 8.4e20,
             "currentDifficulty": 1.2e14,
@@ -38,6 +38,25 @@ class MempoolMiningTests(unittest.TestCase):
         self.assertEqual(snapshot.current_difficulty, 1.2e14)
         self.assertEqual(snapshot.source, "mempool.space REST API")
         self.assertEqual(client.get.call_args.args[0], "https://mempool.space/api/v1/mining/hashrate/1y")
+
+    def test_accepts_difficulty_time_field_from_mempool_api(self):
+        client = self.session({
+            "hashrates": [{"timestamp": 1767225600, "avgHashrate": 8.2e20}],
+            "difficulty": [
+                {"time": 1767000000, "difficulty": 1.1e14, "height": 900000, "adjustment": 0.98},
+            ],
+        })
+        snapshot = fetch_mining_snapshot(session=client)
+        self.assertEqual(len(snapshot.difficulty), 1)
+        self.assertEqual(snapshot.difficulty.iloc[0]["difficulty"], 1.1e14)
+
+    def test_accepts_timestamp_alias_for_difficulty(self):
+        client = self.session({
+            "hashrates": [{"timestamp": 1767225600, "avgHashrate": 8.2e20}],
+            "difficulty": [{"timestamp": 1767000000, "difficulty": 1.1e14}],
+        })
+        snapshot = fetch_mining_snapshot(session=client)
+        self.assertEqual(len(snapshot.difficulty), 1)
 
     def test_rejects_missing_hashrate_history(self):
         with self.assertRaises(MempoolMiningError):
