@@ -67,6 +67,11 @@ class HalvingBacktestTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             build_signal_history(data)
 
+    def test_stoch_rsi_14_5_3_3_first_defined_value(self):
+        history = build_signal_history(prices(100))
+        self.assertTrue(history["stoch_rsi_d"].iloc[:22].isna().all())
+        self.assertFalse(np.isnan(history.loc[22, "stoch_rsi_d"]))
+
     def test_ema_uses_same_sma_seed_as_technical_engine(self):
         history = build_signal_history(prices(300))
         close = history["close"].to_numpy(dtype=float)
