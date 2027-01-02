@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import datetime, timezone
+import math
 from typing import Any
 
 import pandas as pd
@@ -121,13 +122,16 @@ def fetch_macro_series(api_key: str, session: requests.Session | None = None) ->
                 observed_at = pd.to_datetime(item.get("date"), utc=True, errors="raise")
             except (TypeError, ValueError, OverflowError) as exc:
                 raise FREDDataError(f"Malformed {series_id} observation.") from exc
-            if not pd.notna(value):
-                continue
+            if not math.isfinite(value):
+                raise FREDDataError(f"Non-finite numeric observation for {series_id} on {item.get('date')}.")
             rows.append({"date": observed_at, "value": value / metadata["scale"]})
 
         if not rows:
             raise FREDDataError(f"No numeric observations available for {series_id}.")
         frame = pd.DataFrame(rows).sort_values("date").reset_index(drop=True)
+        if frame["date"].duplicated().any():
+            duplicates = frame.loc[frame["date"].duplicated(keep=False), "date"].astype(str).tolist()
+            raise FREDDataError(f"Duplicate observation dates for {series_id}: {duplicates[:5]}.")
         results.append(FREDSeries(
             series_id=series_id,
             label=metadata["label"],

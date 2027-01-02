@@ -94,7 +94,8 @@ def fetch_btc_etf_flows(
     """Fetch the last 30 days of daily BTC ETF flows and current fund AUM.
 
     Provider values are USD millions. Null remains missing; reported zero remains
-    zero. The provider includes calendar-day zero rows for BTC on weekends.
+    zero. Rows represent provider reporting/trading dates; missing calendar dates
+    are not synthesized or interpreted as zero-flow days.
     """
     if not isinstance(api_key, str) or not api_key.strip():
         raise ValueError("A non-empty CryptoETF API key is required.")
