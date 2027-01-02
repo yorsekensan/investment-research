@@ -61,6 +61,20 @@ def _validate_candles(candles: pd.DataFrame, timeframe: str) -> pd.DataFrame:
     data = data.sort_values("close_time").reset_index(drop=True)
     if data["close_time"].duplicated().any():
         raise ValueError("Duplicate candle close_time values are not allowed.")
+    if data["open_time"].duplicated().any():
+        raise ValueError("Duplicate candle open_time values are not allowed.")
+
+    # Indicator lookbacks are bar-based. A missing BTC candle must not silently
+    # turn a 50-bar window into a longer calendar-time window.
+    open_gaps = data["open_time"].diff().dropna()
+    if timeframe == "1D" and (open_gaps != pd.Timedelta(days=1)).any():
+        raise ValueError("Daily candles contain a missing or irregular UTC day.")
+    if timeframe == "1W" and (open_gaps != pd.Timedelta(days=7)).any():
+        raise ValueError("Weekly candles contain a missing or irregular UTC week.")
+    if timeframe == "1M":
+        month_number = data["open_time"].dt.year * 12 + data["open_time"].dt.month
+        if (month_number.diff().dropna() != 1).any():
+            raise ValueError("Monthly candles contain a missing or irregular UTC month.")
     return data
 
 
@@ -118,7 +132,7 @@ def calculate_indicators(candles: pd.DataFrame, timeframe: Timeframe) -> pd.Data
     """
     data = _validate_candles(candles, timeframe)
     if data.empty:
-        for column in ("ma_50", "ma_200", "ema_13", "ema_21", "rsi_5",
+        for column in ("ma_50", "ma_200", "ema_13", "ema_21", "rsi_14",
                        "stoch_rsi_raw", "stoch_rsi_k", "stoch_rsi_d"):
             data[column] = pd.Series(dtype="float64")
         return data
@@ -129,8 +143,8 @@ def calculate_indicators(candles: pd.DataFrame, timeframe: Timeframe) -> pd.Data
     data["ema_13"] = _seeded_ema(close, 13)
     data["ema_21"] = _seeded_ema(close, 21)
 
-    rsi = _wilder_rsi(close, 5)
-    data["rsi_5"] = rsi
+    rsi = _wilder_rsi(close, 14)
+    data["rsi_14"] = rsi
     rsi_low = rsi.rolling(window=5, min_periods=5).min()
     rsi_high = rsi.rolling(window=5, min_periods=5).max()
     rsi_range = rsi_high - rsi_low
