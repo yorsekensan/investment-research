@@ -132,7 +132,7 @@ def calculate_indicators(candles: pd.DataFrame, timeframe: Timeframe) -> pd.Data
     """
     data = _validate_candles(candles, timeframe)
     if data.empty:
-        for column in ("ma_50", "ma_200", "ema_13", "ema_21", "rsi_5",
+        for column in ("ma_50", "ma_200", "ema_13", "ema_21", "rsi_14",
                        "stoch_rsi_raw", "stoch_rsi_k", "stoch_rsi_d"):
             data[column] = pd.Series(dtype="float64")
         return data
@@ -143,8 +143,8 @@ def calculate_indicators(candles: pd.DataFrame, timeframe: Timeframe) -> pd.Data
     data["ema_13"] = _seeded_ema(close, 13)
     data["ema_21"] = _seeded_ema(close, 21)
 
-    rsi = _wilder_rsi(close, 5)
-    data["rsi_5"] = rsi
+    rsi = _wilder_rsi(close, 14)
+    data["rsi_14"] = rsi
     rsi_low = rsi.rolling(window=5, min_periods=5).min()
     rsi_high = rsi.rolling(window=5, min_periods=5).max()
     rsi_range = rsi_high - rsi_low
