@@ -46,6 +46,20 @@ class PortfolioSimulationTests(unittest.TestCase):
         signal = summary.loc[summary["strategy"] == "Signal Strategy"].iloc[0]
         self.assertEqual(signal["trade_count"], 1)
 
+    def test_buy_hold_return_includes_entry_cost_against_deployed_capital(self):
+        history = pd.DataFrame({
+            "time": pd.date_range("2026-01-01", periods=3, freq="D", tz="UTC"),
+            "close": [100.0, 100.0, 100.0],
+            "action": ["WAIT", "WAIT", "WAIT"],
+        })
+        _, summary, _ = run_portfolio_simulation(
+            history, initial_capital=10000.0, monthly_contribution=0.0,
+            fee_bps=10.0, slippage_bps=10.0,
+        )
+        buy_hold = summary.loc[summary["strategy"] == "Buy & Hold"].iloc[0]
+        self.assertAlmostEqual(buy_hold["ending_value_usd"], 9980.0)
+        self.assertAlmostEqual(buy_hold["total_return_pct"], -0.2, places=8)
+
     def test_dca_uses_money_weighted_return_not_cagr(self):
         _, summary, _ = run_portfolio_simulation(sample_history())
         dca = summary.loc[summary["strategy"] == "Monthly DCA"].iloc[0]
