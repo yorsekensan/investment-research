@@ -4,6 +4,7 @@ import numpy as np
 import pandas as pd
 
 from analytics.halving_backtest import build_signal_history, summarize_signals
+from analytics.technical import calculate_indicators
 
 
 def prices(count=1500):
@@ -71,6 +72,32 @@ class HalvingBacktestTests(unittest.TestCase):
         history = build_signal_history(prices(100))
         self.assertTrue(history["stoch_rsi_d"].iloc[:22].isna().all())
         self.assertFalse(np.isnan(history.loc[22, "stoch_rsi_d"]))
+
+    def test_stoch_rsi_matches_technical_engine(self):
+        source = prices(120)
+        close = source["close"].to_numpy(dtype=float)
+        candles = pd.DataFrame({
+            "open_time": source["time"],
+            "close_time": source["time"] + pd.Timedelta(days=1) - pd.Timedelta(milliseconds=1),
+            "open": close,
+            "high": close * 1.01,
+            "low": close * 0.99,
+            "close": close,
+            "volume": np.full(len(close), 1.0),
+            "is_closed": np.ones(len(close), dtype=bool),
+        })
+        technical = calculate_indicators(candles, "1D")
+        backtest = build_signal_history(source)
+        np.testing.assert_allclose(
+            technical["stoch_rsi_k"].to_numpy(),
+            backtest["stoch_rsi_k"].to_numpy(),
+            rtol=0, atol=1e-12, equal_nan=True,
+        )
+        np.testing.assert_allclose(
+            technical["stoch_rsi_d"].to_numpy(),
+            backtest["stoch_rsi_d"].to_numpy(),
+            rtol=0, atol=1e-12, equal_nan=True,
+        )
 
     def test_ema_uses_same_sma_seed_as_technical_engine(self):
         history = build_signal_history(prices(300))
