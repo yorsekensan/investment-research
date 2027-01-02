@@ -50,4 +50,4 @@ Common charting conventions are not proof of predictive power. For example, Stoc
 
 ## Stochastic RSI (14,5,3,3)
 
-The platform standard is Wilder RSI length 14, stochastic lookback 5, %K simple moving-average smoothing 3, and %D simple moving-average smoothing 3. The first fully smoothed %D value is available at the 23rd completed candle (zero-based row index 22). Values from the former RSI-5 configuration are not comparable; recalculate historical signals using this standard.
+The platform standard is Wilder RSI length 14, stochastic lookback 5, %K simple moving-average smoothing 3, and %D simple moving-average smoothing 3. The earliest possible fully smoothed %D value is on the 23rd completed candle (zero-based row index 22), provided the stochastic RSI range is non-zero; a flat RSI range remains mathematically undefined. Values from the former RSI-5 configuration are not comparable; recalculate historical signals using this standard.
