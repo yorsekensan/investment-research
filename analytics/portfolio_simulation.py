@@ -199,6 +199,6 @@ def run_portfolio_simulation(
         "initial_capital_usd": initial_capital, "monthly_contribution_usd": monthly_contribution,
         "execution": "Next available daily close after signal close",
         "risk_free_rate": "0% (Sharpe diagnostic)",
-        "dca_note": "DCA reports XIRR only; NAV-based risk metrics are omitted because external contributions distort raw NAV returns.",
+        "dca_note": "DCA starts with zero initial capital and invests only monthly contributions; initial_capital applies to Buy & Hold and Signal Strategy. DCA reports XIRR only; NAV-based risk metrics are omitted because external contributions distort raw NAV returns.",
     }
     return curve, summary, assumptions
