@@ -37,7 +37,7 @@ Only completed candles are used for confirmed indicator readings. The currently 
 - EMA 13 and EMA 21: exponential moving average seeded with the simple average of the first N closes, then updated recursively with alpha = 2 / (N + 1).
 - Stochastic RSI: Wilder RSI length 14; stochastic lookback 5; %K is a 3-bar simple average of raw Stoch RSI; %D is a 3-bar simple average of %K. Values are on a 0–100 scale.
 
-For Wilder RSI, the first average gain/loss is the arithmetic mean of the first five close-to-close changes. Subsequent averages use Wilder's recursive smoothing. If gains and losses are both zero, RSI is 50; if losses are zero and gains are positive, RSI is 100; if gains are zero and losses are positive, RSI is 0.
+For Wilder RSI(14), the first average gain/loss is the arithmetic mean of the first 14 close-to-close changes. Subsequent averages use Wilder's recursive smoothing. Subsequent averages use Wilder's recursive smoothing. If gains and losses are both zero, RSI is 50; if losses are zero and gains are positive, RSI is 100; if gains are zero and losses are positive, RSI is 0.
 
 When the RSI high-low range over the stochastic lookback is zero, raw Stoch RSI is mathematically undefined and remains unavailable (NaN), rather than being forced to 0 or 50. Insufficient history also remains unavailable. No forward-fill or synthetic warm-up values are permitted.
 
