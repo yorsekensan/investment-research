@@ -46,3 +46,8 @@ A monthly MA 200 requires 200 completed monthly observations. If the provider do
 ## Threshold discipline
 
 Common charting conventions are not proof of predictive power. For example, Stochastic RSI zones 0–20 and 80–100 are descriptive conventions; they can persist during strong trends and must not be treated as automatic buy/sell instructions. Thresholds should be tested across Bitcoin market regimes and documented with sample period and caveats.
+
+
+## Stochastic RSI (14,5,3,3)
+
+The platform standard is Wilder RSI length 14, stochastic lookback 5, %K simple moving-average smoothing 3, and %D simple moving-average smoothing 3. The first fully smoothed %D value is available at the 23rd completed candle (zero-based row index 22). Values from the former RSI-5 configuration are not comparable; recalculate historical signals using this standard.
