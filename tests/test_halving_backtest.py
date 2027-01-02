@@ -4,6 +4,7 @@ import numpy as np
 import pandas as pd
 
 from analytics.halving_backtest import build_signal_history, summarize_signals
+from analytics.technical import calculate_indicators
 
 
 def prices(count=1500):
@@ -47,6 +48,71 @@ class HalvingBacktestTests(unittest.TestCase):
         data.loc[0, "close"] = 0
         with self.assertRaises(ValueError):
             build_signal_history(data)
+
+    def test_missing_and_non_finite_prices_are_rejected(self):
+        for invalid in (np.nan, np.inf):
+            data = prices(300)
+            data.loc[10, "close"] = invalid
+            with self.assertRaises(ValueError):
+                build_signal_history(data)
+
+    def test_duplicate_timestamps_are_rejected(self):
+        data = prices(300)
+        data.loc[10, "time"] = data.loc[9, "time"]
+        with self.assertRaises(ValueError):
+            build_signal_history(data)
+
+    def test_large_daily_gaps_are_rejected(self):
+        data = prices(300)
+        data.loc[150:, "time"] += pd.Timedelta(days=3)
+        with self.assertRaises(ValueError):
+            build_signal_history(data)
+
+    def test_stoch_rsi_14_5_3_3_earliest_defined_value(self):
+        # Use alternating gains/losses so the initial RSI lookback has a
+        # non-zero range; monotonic prices can legitimately leave Stoch RSI
+        # undefined beyond the minimum warm-up because its range is zero.
+        time = pd.date_range("2012-01-01", periods=100, freq="D", tz="UTC")
+        index = np.arange(100)
+        close = 100 + 10 * np.sin(index * 0.8) + 0.03 * index
+        history = build_signal_history(pd.DataFrame({"time": time, "close": close}))
+        self.assertTrue(history["stoch_rsi_d"].iloc[:22].isna().all())
+        self.assertFalse(np.isnan(history.loc[22, "stoch_rsi_d"]))
+
+    def test_stoch_rsi_matches_technical_engine(self):
+        source = prices(120)
+        close = source["close"].to_numpy(dtype=float)
+        candles = pd.DataFrame({
+            "open_time": source["time"],
+            "close_time": source["time"] + pd.Timedelta(days=1) - pd.Timedelta(milliseconds=1),
+            "open": close,
+            "high": close * 1.01,
+            "low": close * 0.99,
+            "close": close,
+            "volume": np.full(len(close), 1.0),
+            "is_closed": np.ones(len(close), dtype=bool),
+        })
+        technical = calculate_indicators(candles, "1D")
+        backtest = build_signal_history(source)
+        np.testing.assert_allclose(
+            technical["stoch_rsi_k"].to_numpy(),
+            backtest["stoch_rsi_k"].to_numpy(),
+            rtol=0, atol=1e-12, equal_nan=True,
+        )
+        np.testing.assert_allclose(
+            technical["stoch_rsi_d"].to_numpy(),
+            backtest["stoch_rsi_d"].to_numpy(),
+            rtol=0, atol=1e-12, equal_nan=True,
+        )
+
+    def test_ema_uses_same_sma_seed_as_technical_engine(self):
+        history = build_signal_history(prices(300))
+        close = history["close"].to_numpy(dtype=float)
+        expected = close[0:13].mean()
+        self.assertAlmostEqual(history.loc[12, "ema_13"], expected)
+        alpha = 2.0 / 14.0
+        expected_next = alpha * close[13] + (1.0 - alpha) * expected
+        self.assertAlmostEqual(history.loc[13, "ema_13"], expected_next)
 
 
 if __name__ == "__main__":

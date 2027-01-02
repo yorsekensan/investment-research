@@ -35,9 +35,9 @@ Only completed candles are used for confirmed indicator readings. The currently 
 
 - MA 50 and MA 200: arithmetic mean of the latest 50 or 200 completed closes; display label remains **MA**.
 - EMA 13 and EMA 21: exponential moving average seeded with the simple average of the first N closes, then updated recursively with alpha = 2 / (N + 1).
-- Stochastic RSI: Wilder RSI length 5; stochastic lookback 5; %K is a 3-bar simple average of raw Stoch RSI; %D is a 3-bar simple average of %K. Values are on a 0–100 scale.
+- Stochastic RSI: Wilder RSI length 14; stochastic lookback 5; %K is a 3-bar simple average of raw Stoch RSI; %D is a 3-bar simple average of %K. Values are on a 0–100 scale.
 
-For Wilder RSI, the first average gain/loss is the arithmetic mean of the first five close-to-close changes. Subsequent averages use Wilder's recursive smoothing. If gains and losses are both zero, RSI is 50; if losses are zero and gains are positive, RSI is 100; if gains are zero and losses are positive, RSI is 0.
+For Wilder RSI(14), the first average gain/loss is the arithmetic mean of the first 14 close-to-close changes. Subsequent averages use Wilder's recursive smoothing. Subsequent averages use Wilder's recursive smoothing. If gains and losses are both zero, RSI is 50; if losses are zero and gains are positive, RSI is 100; if gains are zero and losses are positive, RSI is 0.
 
 When the RSI high-low range over the stochastic lookback is zero, raw Stoch RSI is mathematically undefined and remains unavailable (NaN), rather than being forced to 0 or 50. Insufficient history also remains unavailable. No forward-fill or synthetic warm-up values are permitted.
 
@@ -46,3 +46,8 @@ A monthly MA 200 requires 200 completed monthly observations. If the provider do
 ## Threshold discipline
 
 Common charting conventions are not proof of predictive power. For example, Stochastic RSI zones 0–20 and 80–100 are descriptive conventions; they can persist during strong trends and must not be treated as automatic buy/sell instructions. Thresholds should be tested across Bitcoin market regimes and documented with sample period and caveats.
+
+
+## Stochastic RSI (14,5,3,3)
+
+The platform standard is Wilder RSI length 14, stochastic lookback 5, %K simple moving-average smoothing 3, and %D simple moving-average smoothing 3. The earliest possible fully smoothed %D value is on the 23rd completed candle (zero-based row index 22), provided the stochastic RSI range is non-zero; a flat RSI range remains mathematically undefined. Values from the former RSI-5 configuration are not comparable; recalculate historical signals using this standard.

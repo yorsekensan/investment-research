@@ -16,7 +16,7 @@ HALVINGS = [
 ]
 
 
-def _rsi_wilder(close: pd.Series, period: int = 5) -> pd.Series:
+def _rsi_wilder(close: pd.Series, period: int = 14) -> pd.Series:
     """Wilder RSI seeded with the first period's simple average, matching Technical."""
     values = close.to_numpy(dtype=float)
     result = np.full(len(values), np.nan, dtype=float)
@@ -47,6 +47,19 @@ def _rsi_wilder(close: pd.Series, period: int = 5) -> pd.Series:
     return pd.Series(result, index=close.index)
 
 
+def _seeded_ema(values: pd.Series, period: int) -> pd.Series:
+    """Match the technical page: SMA seed, then recursive EMA."""
+    array = values.to_numpy(dtype=float)
+    result = np.full(len(array), np.nan, dtype=float)
+    if len(array) < period:
+        return pd.Series(result, index=values.index)
+    result[period - 1] = float(np.mean(array[:period]))
+    alpha = 2.0 / (period + 1.0)
+    for index in range(period, len(array)):
+        result[index] = alpha * array[index] + (1.0 - alpha) * result[index - 1]
+    return pd.Series(result, index=values.index)
+
+
 def build_signal_history(prices: pd.DataFrame) -> pd.DataFrame:
     """Build transparent Bull/Bear/Neutral and Buy/Wait/Reduce observations."""
     if not {"time", "close"}.issubset(prices.columns):
@@ -54,15 +67,25 @@ def build_signal_history(prices: pd.DataFrame) -> pd.DataFrame:
     data = prices[["time", "close"]].copy()
     data["time"] = pd.to_datetime(data["time"], utc=True, errors="coerce")
     data["close"] = pd.to_numeric(data["close"], errors="coerce")
-    data = data.dropna().sort_values("time").drop_duplicates("time").reset_index(drop=True)
+    if data[["time", "close"]].isna().any().any():
+        raise ValueError("Historical prices contain missing or invalid timestamps/prices.")
+    if not np.isfinite(data["close"].to_numpy(dtype=float)).all():
+        raise ValueError("BTC close prices must be finite.")
     if (data["close"] <= 0).any():
         raise ValueError("BTC close prices must be positive.")
+    data = data.sort_values("time").reset_index(drop=True)
+    if data["time"].duplicated().any():
+        raise ValueError("Historical prices contain duplicate timestamps.")
+    if len(data) < 2:
+        raise ValueError("At least two daily observations are required.")
+    if (data["time"].diff().dropna() > pd.Timedelta(days=1, hours=12)).any():
+        raise ValueError("Historical prices contain a gap larger than 36 hours.")
     close = data["close"]
     data["ma_50"] = close.rolling(50, min_periods=50).mean()
     data["ma_200"] = close.rolling(200, min_periods=200).mean()
-    data["ema_13"] = close.ewm(span=13, adjust=False, min_periods=13).mean()
-    data["ema_21"] = close.ewm(span=21, adjust=False, min_periods=21).mean()
-    rsi = _rsi_wilder(close, 5)
+    data["ema_13"] = _seeded_ema(close, 13)
+    data["ema_21"] = _seeded_ema(close, 21)
+    rsi = _rsi_wilder(close, 14)
     low = rsi.rolling(5, min_periods=5).min()
     high = rsi.rolling(5, min_periods=5).max()
     raw = ((rsi - low) / (high - low).replace(0, np.nan)) * 100
