@@ -69,8 +69,11 @@ def _metrics(curve: pd.DataFrame, trades: int, costs: float, invested_days: int,
     values = curve["nav"].astype(float)
     returns = values.pct_change().dropna()
     years = max((curve["time"].iloc[-1] - curve["time"].iloc[0]).total_seconds() / (365.25 * 86400), 0.0)
-    total_return = values.iloc[-1] / values.iloc[0] - 1 if values.iloc[0] else np.nan
-    cagr = (values.iloc[-1] / values.iloc[0]) ** (1 / years) - 1 if years > 0 and values.iloc[-1] > 0 else np.nan
+    # Compare one-off strategies with the actual capital deployed, not the
+    # first marked NAV. Buy & Hold incurs entry costs before its first mark.
+    capital_base = contributed if contributed > 0 else values.iloc[0]
+    total_return = values.iloc[-1] / capital_base - 1 if capital_base > 0 else np.nan
+    cagr = (values.iloc[-1] / capital_base) ** (1 / years) - 1 if years > 0 and capital_base > 0 and values.iloc[-1] > 0 else np.nan
     drawdown = values / values.cummax() - 1
     volatility = returns.std(ddof=1) * np.sqrt(365) if len(returns) > 1 else np.nan
     sharpe = (returns.mean() * 365) / (returns.std(ddof=1) * np.sqrt(365)) if len(returns) > 1 and returns.std(ddof=1) > 0 else np.nan
