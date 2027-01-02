@@ -102,7 +102,7 @@ try:
         shared_xaxes=True,
         vertical_spacing=0.08,
         row_heights=[0.72, 0.28],
-        subplot_titles=("BTCUSDT · Completed candles and moving averages", "Stochastic RSI 5,3,3"),
+        subplot_titles=("BTCUSDT · Completed candles and moving averages", "Stochastic RSI 14,5,3,3"),
     )
     figure.add_trace(
         go.Candlestick(
@@ -165,7 +165,7 @@ try:
         st.markdown(
             "- **MA 50/200:** arithmetic average of completed closing prices.\n"
             "- **EMA 13/21:** seeded with the first N-bar arithmetic average, then recursively smoothed.\n"
-            "- **Stochastic RSI 5,3,3:** Wilder RSI(5), stochastic lookback 5, %K SMA(3), %D SMA(3).\n"
+            "- **Stochastic RSI 5,3,3:** Wilder RSI(14), stochastic lookback 5, %K SMA(3), %D SMA(3).\n"
             "- Missing warm-up history and undefined Stochastic RSI remain unavailable; no zero-fill or forward-fill.\n"
             "- Source is Binance Spot BTCUSDT, not a consolidated USD market index. USDT may differ slightly from USD.\n"
             "- The adapter retrieves up to 1,000 candles. MA 200 on monthly candles needs 200 completed months."
