@@ -14,6 +14,8 @@ st.caption(
 )
 st.info(
     "Price source: Coin Metrics Community PriceUSD (daily USD reference close). "
+    "The Technical page separately uses Binance BTCUSDT candles (USDT-quoted exchange prices); "
+    "the two price bases are not interchangeable and exact signal parity is not claimed. "
     "Execution is approximated at the next available daily close after a signal. "
     "This is not exchange OHLCV and cannot model intraday fills."
 )
@@ -96,7 +98,7 @@ try:
 - **Signal Strategy:** start in cash; BUY moves fully into BTC, REDUCE moves fully to cash, and WAIT preserves the previous position.
 - **No look-ahead:** a signal calculated from completed close t is executed at the next available daily close, never at the signal close.
 - **Costs:** fee and slippage are configurable and charged on each buy/sell notional. Defaults are illustrative assumptions, not verified exchange tariffs.
-- **Price data:** Coin Metrics PriceUSD is a daily reference close, not exchange OHLCV. Execution price is therefore a close-based approximation.
+- **Price data:** Coin Metrics PriceUSD is a daily USD reference close, not exchange OHLCV. The Technical page uses Binance Spot BTCUSDT, a USDT-quoted exchange market. Provider, quote currency and close construction differ, so indicator values/signals can diverge; do not treat the two series as interchangeable. Execution price is therefore a close-based approximation.
 - **Risk metrics:** Sharpe uses a 0% risk-free assumption; volatility and drawdown use daily marked-to-market portfolio values.
 - **DCA:** money-weighted XIRR accounts for monthly contributions. It is not directly comparable to lump-sum CAGR without considering cash-flow timing.
 - **Not included:** taxes, custody costs, funding, market impact, intraday execution, partial fills, deposits for the signal strategy, or point-in-time ETF/macro/on-chain/mining histories.
