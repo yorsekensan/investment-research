@@ -134,21 +134,15 @@ try:
     st.plotly_chart(price_figure, use_container_width=True)
 
     with st.expander("Signal methodology", expanded=False):
-        st.markdown(
-            "- **Regime:** Bull when close > MA200 and MA50 > MA200; Bear when close < MA200 and MA50 < MA200; otherwise Neutral.
-"
-            "- **BUY:** Bull regime + EMA13 > EMA21 + Stoch RSI %K crosses up through 20.
-"
-            "- **REDUCE:** Bear regime + EMA13 < EMA21 + Stoch RSI %K crosses down through 80. This is a research label, not a sell instruction.
-"
-            "- **Indicators:** close-based MA50/200, EMA13/21 and Stoch RSI(5,5,3,3), using only data available at that daily observation.
-"
-            "- **Forward returns:** begin at the next daily observation after signal generation; 30/90/180-observation horizons.
-"
-            "- **Cycle boundaries:** halving dates 28 Nov 2012, 9 Jul 2016, 11 May 2020 and 20 Apr 2024. The current cycle is incomplete.
-"
-            "- Coin Metrics PriceUSD is a daily USD reference close. Historical provider coverage and methodology may differ from modern exchange candles."
-        )
+        st.markdown("""
+- **Regime:** Bull when close > MA200 and MA50 > MA200; Bear when close < MA200 and MA50 < MA200; otherwise Neutral.
+- **BUY:** Bull regime + EMA13 > EMA21 + Stoch RSI %K crosses up through 20.
+- **REDUCE:** Bear regime + EMA13 < EMA21 + Stoch RSI %K crosses down through 80. This is a research label, not a sell instruction.
+- **Indicators:** close-based MA50/200, EMA13/21 and Stoch RSI(5,5,3,3), using only data available at that daily observation.
+- **Forward returns:** begin at the next daily observation after signal generation; 30/90/180-observation horizons.
+- **Cycle boundaries:** halving dates 28 Nov 2012, 9 Jul 2016, 11 May 2020 and 20 Apr 2024. The current cycle is incomplete.
+- Coin Metrics PriceUSD is a daily USD reference close. Historical provider coverage and methodology may differ from modern exchange candles.
+""")
     with st.expander("Recent signal history", expanded=False):
         st.dataframe(
             history[["time", "close", "halving_cycle", "cycle_phase", "regime", "action",
