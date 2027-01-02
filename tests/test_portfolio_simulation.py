@@ -28,10 +28,23 @@ class PortfolioSimulationTests(unittest.TestCase):
         self.assertTrue((summary["estimated_cost_usd"] >= 0).all())
         self.assertEqual(assumptions["execution"], "Next available daily close after signal close")
 
-    def test_signal_executes_after_observation_not_same_close(self):
-        curve, _, _ = run_portfolio_simulation(sample_history())
-        self.assertAlmostEqual(curve.loc[250, "Signal Strategy"], 10000.0)
-        self.assertNotAlmostEqual(curve.loc[251, "Signal Strategy"], 10000.0)
+    def test_signal_executes_at_next_close_not_signal_close(self):
+        history = pd.DataFrame({
+            "time": pd.date_range("2026-01-01", periods=3, freq="D", tz="UTC"),
+            "close": [100.0, 200.0, 300.0],
+            "action": ["BUY", "WAIT", "WAIT"],
+        })
+        curve, summary, _ = run_portfolio_simulation(
+            history, initial_capital=10000.0, monthly_contribution=0.0,
+            fee_bps=0.0, slippage_bps=0.0,
+        )
+        # Day 0 signal is not executed at day 0 close; execution is at day 1 close.
+        self.assertAlmostEqual(curve.loc[0, "Signal Strategy"], 10000.0)
+        self.assertAlmostEqual(curve.loc[1, "Signal Strategy"], 10000.0)
+        # Holding the BTC bought at 200 then marks the position to 300.
+        self.assertAlmostEqual(curve.loc[2, "Signal Strategy"], 15000.0)
+        signal = summary.loc[summary["strategy"] == "Signal Strategy"].iloc[0]
+        self.assertEqual(signal["trade_count"], 1)
 
     def test_dca_uses_money_weighted_return_not_cagr(self):
         _, summary, _ = run_portfolio_simulation(sample_history())
