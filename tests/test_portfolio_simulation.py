@@ -50,6 +50,17 @@ class PortfolioSimulationTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             run_portfolio_simulation(sample_history(), fee_bps=10000)
 
+    def test_rejects_non_finite_assumptions(self):
+        with self.assertRaises(ValueError):
+            run_portfolio_simulation(sample_history(), fee_bps=float("nan"))
+
+    def test_dca_risk_metrics_are_not_contaminated_by_contributions(self):
+        _, summary, _ = run_portfolio_simulation(sample_history())
+        dca = summary.loc[summary["strategy"] == "Monthly DCA"].iloc[0]
+        self.assertTrue(np.isnan(dca["max_drawdown_pct"]))
+        self.assertTrue(np.isnan(dca["annualized_volatility_pct"]))
+        self.assertTrue(np.isnan(dca["sharpe_rf0"]))
+
 
 if __name__ == "__main__":
     unittest.main()
