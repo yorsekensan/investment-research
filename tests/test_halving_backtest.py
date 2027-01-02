@@ -68,8 +68,14 @@ class HalvingBacktestTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             build_signal_history(data)
 
-    def test_stoch_rsi_14_5_3_3_first_defined_value(self):
-        history = build_signal_history(prices(100))
+    def test_stoch_rsi_14_5_3_3_earliest_defined_value(self):
+        # Use alternating gains/losses so the initial RSI lookback has a
+        # non-zero range; monotonic prices can legitimately leave Stoch RSI
+        # undefined beyond the minimum warm-up because its range is zero.
+        time = pd.date_range("2012-01-01", periods=100, freq="D", tz="UTC")
+        index = np.arange(100)
+        close = 100 + 10 * np.sin(index * 0.8) + 0.03 * index
+        history = build_signal_history(pd.DataFrame({"time": time, "close": close}))
         self.assertTrue(history["stoch_rsi_d"].iloc[:22].isna().all())
         self.assertFalse(np.isnan(history.loc[22, "stoch_rsi_d"]))
 
