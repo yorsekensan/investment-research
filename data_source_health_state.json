@@ -1,7 +1,7 @@
 {
   "legal_documents": {
     "sosovalue_api_docs": {
-      "checked_at": "2027-01-02T06:43:43.497241+00:00",
+      "checked_at": "2027-01-02T18:32:59.488090+00:00",
       "id": "sosovalue_api_docs",
       "issue_number": 15,
       "message": "HTTPError: 403 Client Error: Forbidden for url: https://sosovalue.com/developer/docs",
@@ -9,7 +9,7 @@
       "url": "https://sosovalue.com/developer/docs"
     },
     "sosovalue_api_pricing": {
-      "checked_at": "2027-01-02T06:43:43.321496+00:00",
+      "checked_at": "2027-01-02T18:32:59.444669+00:00",
       "id": "sosovalue_api_pricing",
       "issue_number": 14,
       "message": "HTTPError: 403 Client Error: Forbidden for url: https://sosovalue.com/developer/pricing",
@@ -17,7 +17,7 @@
       "url": "https://sosovalue.com/developer/pricing"
     },
     "sosovalue_api_terms": {
-      "checked_at": "2027-01-02T06:43:43.291369+00:00",
+      "checked_at": "2027-01-02T18:32:59.400850+00:00",
       "id": "sosovalue_api_terms",
       "issue_number": 13,
       "message": "HTTPError: 403 Client Error: Forbidden for url: https://sosovalue.com/developer/legal",
@@ -25,7 +25,7 @@
       "url": "https://sosovalue.com/developer/legal"
     },
     "sosovalue_etf_api_reference": {
-      "checked_at": "2027-01-02T06:43:43.532332+00:00",
+      "checked_at": "2027-01-02T18:32:59.528895+00:00",
       "id": "sosovalue_etf_api_reference",
       "issue_number": 16,
       "message": "HTTPError: 403 Client Error: Forbidden for url: https://sosovalue.com/developer/docs/reference/etf-summary-history",
@@ -35,22 +35,22 @@
   },
   "sources": {
     "binance_spot_btcusdt": {
-      "checked_at": "2027-01-02T06:43:42.252185+00:00",
+      "checked_at": "2027-01-02T18:32:58.513759+00:00",
       "issue_number": null,
       "latest_observation_at": "2027-01-01T23:59:59.999000+00:00",
       "message": "Binance BTCUSDT daily kline endpoint/schema valid.",
-      "observation_age_hours": 6.73,
+      "observation_age_hours": 18.55,
       "status": "healthy"
     },
     "coinmetrics_community_btc": {
-      "checked_at": "2027-01-02T06:43:42.252185+00:00",
+      "checked_at": "2027-01-02T18:32:58.513759+00:00",
       "issue_number": null,
       "latest_observation_at": "2027-01-01T00:00:00+00:00",
       "message": "Coin Metrics BTC daily AdrActCnt/HashRate endpoint/schema valid.",
-      "observation_age_hours": 30.73,
+      "observation_age_hours": 42.55,
       "status": "healthy"
     }
   },
-  "updated_at": "2027-01-02T06:43:42.252185+00:00",
+  "updated_at": "2027-01-02T18:32:58.513759+00:00",
   "version": 1
 }
