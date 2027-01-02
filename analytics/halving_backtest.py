@@ -16,7 +16,7 @@ HALVINGS = [
 ]
 
 
-def _rsi_wilder(close: pd.Series, period: int = 5) -> pd.Series:
+def _rsi_wilder(close: pd.Series, period: int = 14) -> pd.Series:
     """Wilder RSI seeded with the first period's simple average, matching Technical."""
     values = close.to_numpy(dtype=float)
     result = np.full(len(values), np.nan, dtype=float)
@@ -85,7 +85,7 @@ def build_signal_history(prices: pd.DataFrame) -> pd.DataFrame:
     data["ma_200"] = close.rolling(200, min_periods=200).mean()
     data["ema_13"] = _seeded_ema(close, 13)
     data["ema_21"] = _seeded_ema(close, 21)
-    rsi = _rsi_wilder(close, 5)
+    rsi = _rsi_wilder(close, 14)
     low = rsi.rolling(5, min_periods=5).min()
     high = rsi.rolling(5, min_periods=5).max()
     raw = ((rsi - low) / (high - low).replace(0, np.nan)) * 100
