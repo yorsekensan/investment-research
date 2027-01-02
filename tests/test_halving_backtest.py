@@ -48,6 +48,34 @@ class HalvingBacktestTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             build_signal_history(data)
 
+    def test_missing_and_non_finite_prices_are_rejected(self):
+        for invalid in (np.nan, np.inf):
+            data = prices(300)
+            data.loc[10, "close"] = invalid
+            with self.assertRaises(ValueError):
+                build_signal_history(data)
+
+    def test_duplicate_timestamps_are_rejected(self):
+        data = prices(300)
+        data.loc[10, "time"] = data.loc[9, "time"]
+        with self.assertRaises(ValueError):
+            build_signal_history(data)
+
+    def test_large_daily_gaps_are_rejected(self):
+        data = prices(300)
+        data.loc[150:, "time"] += pd.Timedelta(days=3)
+        with self.assertRaises(ValueError):
+            build_signal_history(data)
+
+    def test_ema_uses_same_sma_seed_as_technical_engine(self):
+        history = build_signal_history(prices(300))
+        close = history["close"].to_numpy(dtype=float)
+        expected = close[0:13].mean()
+        self.assertAlmostEqual(history.loc[12, "ema_13"], expected)
+        alpha = 2.0 / 14.0
+        expected_next = alpha * close[13] + (1.0 - alpha) * expected
+        self.assertAlmostEqual(history.loc[13, "ema_13"], expected_next)
+
 
 if __name__ == "__main__":
     unittest.main()
