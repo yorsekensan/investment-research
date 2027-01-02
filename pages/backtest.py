@@ -75,9 +75,11 @@ try:
         display[column] = display[column].map(lambda value: f"${value:,.2f}")
     st.dataframe(display, use_container_width=True, hide_index=True)
     st.caption(
+        "DCA starts with zero initial capital and invests only the selected monthly contributions; "
+        "the Initial capital input applies to Buy & Hold and Signal Strategy, not DCA. "
         "DCA is evaluated using money-weighted IRR (XIRR) because it has external monthly cash flows; "
         "CAGR and simple total return are intentionally omitted for DCA. Sharpe assumes a 0% risk-free rate. "
-        "Time in BTC is measured by daily end-of-day exposure."
+        "Time in BTC is the percentage of observations with any BTC units held, not a capital-weighted exposure measure."
     )
 
     figure = go.Figure()
