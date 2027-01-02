@@ -48,3 +48,8 @@ Signal outcomes use the next daily observation as the earliest evaluation starti
 ## Attribution
 
 Price data: Coin Metrics Community API, metric `PriceUSD`, daily frequency. See https://docs.coinmetrics.io/asset-metrics/market/priceusd and https://coinmetrics.io/community-network-data/.
+
+
+## Stochastic RSI parameter standard
+
+The platform's Stochastic RSI configuration is RSI length 14, stochastic lookback 5, %K smoothing 3, and %D smoothing 3 (14,5,3,3). RSI uses Wilder smoothing. Both %K and %D use simple moving-average smoothing. The first fully smoothed %D value requires 22 completed daily observations. Historical results produced with the former 5/5/3/3 settings are not directly comparable and must be recalculated before interpretation.
