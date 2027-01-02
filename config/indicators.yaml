@@ -49,4 +49,4 @@ groups:
         measures: "The latest RSI value's position within its recent RSI range."
         reading: "Values near 0 or 100 indicate RSI is near the bottom or top of its lookback range. Crosses may help time momentum shifts but need trend context."
         thresholds: "0–20 and 80–100 are commonly used oversold/overbought zones, not reliable standalone reversal thresholds. These zones can persist during strong trends."
-        caveats: "Uses Wilder RSI (14), a 5-value stochastic range, and 3-period simple moving-average smoothing for both %K and %D. The first fully smoothed %D value requires 22 completed candles. These settings are not interchangeable with the former 5/5/3/3 configuration."
+        caveats: "Uses Wilder RSI (14), a 5-value stochastic range, and 3-period simple moving-average smoothing for both %K and %D. The first fully smoothed %D value requires 23 completed candles (zero-based row index 22). These settings are not interchangeable with the former 5/5/3/3 configuration."
